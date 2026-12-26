@@ -1,0 +1,1156 @@
+/* The pages of the championship: the shelf with the three cups, the board with its tables, fixtures and
+   knock-out, and the cup itself once it is won. Builds on style.css, match.css and teams.css. Every
+   team is a leaning strip. The person's own is in its own colours, wherever it stands. */
+
+.cups,
+.cup,
+.prize {
+  background: radial-gradient(circle at 50% 24%, #6a2bff, #35149c 40%, var(--deep) 84%);
+}
+
+.screen:is(.cups, .cup, .prize)::before {
+  display: none;
+}
+
+/* Dots, as on a printed poster, thinning out towards the foot. */
+.screen:is(.cups, .cup)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.2) 1.5px, rgba(255, 255, 255, 0) 2px) 0 0 / 11px 11px;
+  -webkit-mask: linear-gradient(to bottom left, #000, rgba(0, 0, 0, 0) 46%);
+  mask: linear-gradient(to bottom left, #000, rgba(0, 0, 0, 0) 46%);
+}
+
+:is(.cups, .cup, .prize) .deck {
+  --step: clamp(7px, 1.7vh, 15px);
+  background: none;
+}
+
+/* Each of the three has its own light. */
+[data-cup="bronze"] {
+  --metal: #ff9a5c;
+  --metal-2: #c4561c;
+}
+
+[data-cup="silver"] {
+  --metal: #f1f5ff;
+  --metal-2: #93a3cf;
+}
+
+[data-cup="gold"] {
+  --metal: #ffe04a;
+  --metal-2: #ffa31c;
+}
+
+.cup-line {
+  margin: 0;
+  font-size: clamp(17px, 4.9vw, 20px);
+  line-height: 1.14;
+  color: var(--white);
+  text-wrap: balance;
+}
+
+/* ---- the shelf ---- */
+
+.cups {
+  justify-content: space-between;
+}
+
+.cups .title {
+  margin-top: 1.4vh;
+  font-size: clamp(38px, 12.8vw, 54px);
+  transform-origin: 50% 100%;
+}
+
+.cups .deck {
+  flex: 1;
+  justify-content: flex-end;
+  padding-top: 6px;
+}
+
+.shelf {
+  --tall: clamp(118px, 37vh - 60px, 262px);
+  position: relative;
+  flex: none;
+  height: var(--tall);
+  display: flex;
+  align-items: flex-end;
+}
+
+/* What they stand on. */
+.shelf::after {
+  content: "";
+  position: absolute;
+  inset: calc(100% - 9px) 2px auto;
+  height: 11px;
+  border-radius: 4px;
+  transform: skewX(var(--lean));
+  background: linear-gradient(to bottom, #8a5cff, #4a23d2);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 246, 208, 0.75),
+    0 5px 0 #1f0d5c,
+    0 16px 26px rgba(4, 2, 12, 0.6);
+}
+
+/* The light behind the one that is picked. */
+.shelf::before {
+  content: "";
+  position: absolute;
+  inset: -12% -24px -6%;
+  background: radial-gradient(closest-side, rgba(255, 240, 200, 0.5), rgba(255, 90, 200, 0.26) 52%, rgba(255, 42, 134, 0));
+  opacity: 0.7;
+}
+
+.ui .shelf button {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 0;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  transition: flex-grow 0.34s cubic-bezier(0.2, 1.1, 0.3, 1);
+}
+
+.ui .shelf button[aria-pressed="true"] {
+  z-index: 2;
+  flex-grow: 1.85;
+}
+
+.shelf img {
+  position: absolute;
+  left: 50%;
+  bottom: 3px;
+  width: auto;
+  height: 100%;
+  transform: translateX(-50%) scale(0.56);
+  transform-origin: 50% 100%;
+  filter: brightness(0.66) saturate(0.85);
+  transition:
+    transform 0.34s cubic-bezier(0.2, 1.5, 0.4, 1),
+    filter 0.24s ease-out;
+}
+
+.shelf [aria-pressed="true"] img {
+  transform: translateX(-50%);
+  filter: none;
+}
+
+/* Nobody has seen that one yet. */
+.shelf .is-shut img {
+  filter: brightness(0) invert(0.16) sepia(1) saturate(6) hue-rotate(222deg) drop-shadow(0 0 1px #b79bff) drop-shadow(0 0 7px rgba(150, 108, 255, 0.75));
+}
+
+.lock {
+  position: absolute;
+  left: 50%;
+  bottom: 21%;
+  display: none;
+  width: 40px;
+  height: 40px;
+  margin-left: -20px;
+  place-items: center;
+  isolation: isolate;
+  transition: bottom 0.34s cubic-bezier(0.2, 1.1, 0.3, 1);
+}
+
+.lock::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 9px;
+  transform: skewX(var(--lean));
+  background: linear-gradient(to bottom, #7443ff, var(--violet));
+  box-shadow:
+    0 0 0 2px var(--rim),
+    0 4px 0 2px #2a0f86;
+}
+
+.is-shut .lock {
+  display: grid;
+}
+
+[aria-pressed="true"] .lock {
+  bottom: 40%;
+}
+
+.cups h2,
+.prize h2 {
+  margin: calc(var(--step) + 9px) 0 0;
+  align-self: center;
+  font: 900 clamp(43px, min(14.4vw, 8vh), 62px) / 1 var(--display);
+  white-space: nowrap;
+  transform: skewX(var(--lean));
+  filter: drop-shadow(0 5px 0 #4a1fd0) drop-shadow(0 9px 10px rgba(4, 2, 12, 0.45));
+}
+
+.cups h2 em {
+  background-image: linear-gradient(to bottom, #fff 8%, var(--metal) 42%, var(--metal-2) 92%);
+}
+
+.cups .cup-line {
+  min-height: 2.28em;
+  margin-top: calc(var(--step) - 1px);
+  text-align: center;
+}
+
+.cups .who-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-top: 2px;
+  padding: 0 6px;
+}
+
+.cups .who-title b {
+  font: 900 clamp(20px, 6vw, 25px) / 1 var(--display);
+  color: var(--white);
+}
+
+.cups .crests {
+  --tile: clamp(44px, 8.2vh, 74px);
+  gap: calc(var(--step) + 3px) 9px;
+  margin-top: calc(var(--step) - 1px);
+}
+
+.cups .crests::before {
+  display: none;
+}
+
+/* The teams that have won this one already. */
+.crests .has-cup i {
+  bottom: auto;
+  top: -7px;
+  left: auto;
+  right: -3px;
+  padding: 2px 8px 3px;
+  color: var(--deep);
+  transform: none;
+}
+
+.crests .has-cup i::before {
+  background: linear-gradient(to bottom, #fff, var(--metal) 46%, var(--metal-2));
+  box-shadow: 0 0 0 2px var(--deep);
+}
+
+.ui :is(.cups, .cup) .action.is-ball {
+  --ball: clamp(62px, min(32vw, 11vh), 100px);
+  min-height: clamp(50px, 7.6vh, 66px);
+  margin-top: calc(var(--step) + 12px);
+}
+
+.ui .cups .action.is-shut {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.ui .cups .quiet {
+  min-height: clamp(38px, 5.2vh, 46px);
+  margin-top: calc(var(--step) - 3px);
+}
+
+/* ---- the board ---- */
+
+/* All of it is there at once, buttons and all, down to the smallest phone in its browser: below 640 it closes up faster than the screen does. */
+.cup .deck {
+  --step: clamp(5px, min(1.7vh, 3.4vh - 12.5px), 15px);
+  --line: min(36px, 4.25vh, max(21px, 7vh - 17px));
+  --gap: clamp(3px, 0.55vh, 5px);
+  --pitch: calc(var(--line) + var(--gap));
+  padding-top: calc(var(--safe-top) + min(22px, 2.4vh, max(6px, 6vh - 24px)));
+  padding-bottom: calc(var(--safe-bottom) + clamp(8px, 7vh - 29px, 16px));
+}
+
+.cup-head {
+  position: relative;
+  min-height: clamp(60px, 11.4vh, 96px);
+  padding-right: clamp(76px, 25vw, 104px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.cup-head .title {
+  font-size: clamp(34px, min(12vw, 7vh), 48px);
+}
+
+.cup-head .title.is-long {
+  font-size: clamp(28px, 8.7vw, 36px);
+}
+
+.cup-head .cup-line {
+  margin-top: 5px;
+}
+
+/* It stands on the plate of the other team. */
+.cup-head img {
+  position: absolute;
+  right: 2px;
+  bottom: calc(-4px - var(--step));
+  width: auto;
+  height: clamp(84px, 15.6vh, 132px);
+  z-index: 1;
+  filter: drop-shadow(0 0 16px rgba(255, 214, 140, 0.34));
+}
+
+/* The two of the next match, each on a plate in its own colours. */
+.tie {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+  margin-top: calc(var(--step) + 2px);
+  padding: 0 5px;
+}
+
+.cup .tie .side {
+  --crest: clamp(38px, 6.6vh, 54px);
+  min-width: 0;
+  min-height: clamp(40px, 6.3vh, 52px);
+  padding: 0 8px 3px 0;
+  display: flex;
+  align-items: center;
+  gap: 1px;
+}
+
+.cup .tie .side.is-theirs {
+  flex-direction: row-reverse;
+  padding: 0 0 3px 8px;
+}
+
+.tie .crest {
+  flex: none;
+  width: var(--crest);
+  height: var(--crest);
+  margin: -8px -1px -4px -9px;
+  filter: drop-shadow(0 3px 3px rgba(4, 2, 12, 0.4));
+}
+
+.tie .is-theirs .crest {
+  margin: -8px -9px -4px -1px;
+}
+
+.tie strong {
+  flex: 1;
+  min-width: 0;
+  padding-left: 3px;
+  font: 900 clamp(19px, 5.8vw, 24px) / 1 var(--display);
+  white-space: nowrap;
+}
+
+.tie .is-theirs strong {
+  padding: 0 3px 0 0;
+  text-align: right;
+}
+
+.tie > .lit {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 2;
+  font: 900 25px/1 var(--display);
+  word-spacing: 0;
+  transform: translate(-50%, -52%) skewX(var(--lean));
+}
+
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: calc(var(--step) + 5px);
+  padding: 0 5px;
+}
+
+.ui .tabs button,
+.ui .rounds button {
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  height: clamp(34px, 5vh, 42px);
+  padding: 0 0 3px;
+  border: 0;
+  background: none;
+  color: var(--mist);
+  font: 800 clamp(18px, 5.4vw, 22px) / 1 var(--display);
+  white-space: nowrap;
+}
+
+.tabs button::before,
+.rounds button::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 8px;
+  transform: skewX(var(--lean));
+  background: #321a8c;
+  box-shadow: 0 4px 0 #1f0d5c;
+}
+
+.ui .tabs [aria-selected="true"],
+.ui .rounds [aria-pressed="true"] {
+  color: var(--white);
+}
+
+.tabs [aria-selected="true"]::before,
+.rounds [aria-pressed="true"]::before {
+  background: linear-gradient(to bottom, #7443ff, var(--violet));
+  box-shadow:
+    0 0 0 2.5px var(--rim),
+    0 4px 0 2.5px #2a0f86;
+}
+
+.ui .tabs button:active,
+.ui .rounds button:active {
+  transform: translateY(2px);
+}
+
+/* The three parts are as tall as each other, so nothing under them moves. */
+.panel {
+  --head: clamp(18px, 2.9vh, 25px);
+  box-sizing: border-box;
+  height: calc(2 * (var(--head) + 4 * var(--pitch)) + var(--step));
+  margin-top: calc(var(--step) + 5px);
+  padding: 0 5px;
+}
+
+/* ---- the tables ---- */
+
+.group + .group {
+  margin-top: var(--step);
+}
+
+.heads,
+.group li {
+  display: grid;
+  grid-template-columns: 21px calc(var(--line) + 5px) minmax(0, 1fr) 38px 38px 42px 50px;
+  align-items: center;
+}
+
+.heads {
+  height: var(--head);
+  align-items: end;
+  padding: 0 6px 4px 0;
+  box-sizing: border-box;
+  font-size: 14px;
+  line-height: 1;
+  color: var(--mist);
+  text-align: center;
+}
+
+.heads b {
+  grid-column: 1 / 4;
+  padding-left: 3px;
+  font: 800 clamp(17px, 2.5vh, 21px) / 0.9 var(--display);
+  color: var(--white);
+  text-align: left;
+}
+
+.group ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.group li {
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  height: var(--line);
+  margin-bottom: var(--gap);
+  padding: 0 6px 2px 0;
+  font-size: clamp(17px, 2.35vh, 20px);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  color: #d9d2ff;
+}
+
+.group li::before,
+.strip::before,
+.strip .team::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 6px;
+  transform: skewX(var(--lean));
+}
+
+.group li::before {
+  background: rgba(48, 24, 138, 0.62);
+  box-shadow: 0 2px 0 rgba(16, 5, 52, 0.8);
+}
+
+/* The first two go through. */
+.group li:nth-child(-n + 2)::before {
+  background: linear-gradient(to right, #5b32e6, #4526c4);
+}
+
+.group li:nth-child(-n + 2)::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  z-index: -1;
+  width: 5px;
+  border-radius: 6px 0 0 6px;
+  transform: skewX(var(--lean));
+  transform-origin: 0 50%;
+  background: linear-gradient(to bottom, var(--gold), var(--gold-2));
+}
+
+.group li i {
+  padding-left: 5px;
+  font: 800 1em/1 var(--display);
+  opacity: 0.85;
+}
+
+.group li img {
+  width: calc(var(--line) + 7px);
+  height: calc(var(--line) + 7px);
+  margin: -5px 0 -3px;
+  filter: drop-shadow(0 2px 2px rgba(4, 2, 12, 0.45));
+}
+
+.group li b {
+  padding-left: 5px;
+  font: 800 clamp(18px, 2.65vh, 23px) / 1 var(--display);
+  text-align: left;
+  color: var(--white);
+}
+
+.group li strong {
+  font: 900 clamp(19px, 2.8vh, 24px) / 1 var(--display);
+  color: var(--gold);
+}
+
+.ui .group .is-own,
+.ui .group .is-own :is(b, strong) {
+  color: var(--deep);
+}
+
+.group .is-own::before,
+.group li.is-own:nth-child(-n + 2)::before {
+  background: linear-gradient(to bottom, var(--top), var(--foot));
+  box-shadow:
+    inset 0 1.5px 0 var(--rim),
+    0 3px 0 var(--edge);
+}
+
+/* ---- the fixtures ---- */
+
+.rounds {
+  display: grid;
+  grid-template-columns: 0.8fr 0.8fr 0.8fr 1.4fr 0.9fr;
+  gap: 6px;
+}
+
+.ui .rounds button {
+  height: clamp(28px, 4vh, 34px);
+  font-size: clamp(15px, 4.4vw, 18px);
+}
+
+.rounds button::before {
+  border-radius: 6px;
+  box-shadow: 0 3px 0 #1f0d5c;
+}
+
+.rounds .is-done::before {
+  background: #4a27c9;
+}
+
+.matches {
+  --strip: min(40px, 4.7vh, max(24px, 8vh - 19px));
+  display: flex;
+  flex-direction: column;
+  margin-top: calc(var(--step) * 0.8);
+}
+
+/* The court, on its own postcard. */
+.place {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  height: min(58px, 6.6vh, max(24px, 11vh - 35px));
+  margin: 0 5px;
+  border-radius: 8px;
+  transform: skewX(var(--lean));
+  box-shadow: 0 0 0 2px rgba(255, 246, 208, 0.7);
+}
+
+.place img {
+  position: absolute;
+  left: -14px;
+  top: 0;
+  width: calc(100% + 28px);
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 58%;
+  transform: skewX(calc(-1 * var(--lean)));
+}
+
+.place::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to right, rgba(18, 6, 58, 0.88), rgba(18, 6, 58, 0) 64%);
+}
+
+.place b {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  z-index: 1;
+  font: 900 clamp(22px, 3.6vh, 31px) / 1 var(--display);
+  transform: translateY(-52%);
+}
+
+.headed {
+  font: 800 clamp(16px, 2.2vh, 19px) / 1 var(--display);
+  color: var(--mist);
+}
+
+.matches .headed {
+  margin: calc(var(--step) * 0.7) 0 calc(var(--gap) + 1px) 4px;
+}
+
+.matches .place + .headed {
+  margin-top: calc(var(--step) * 0.8);
+}
+
+.strip {
+  position: relative;
+  isolation: isolate;
+}
+
+.matches .strip {
+  height: var(--strip);
+  margin: 0 0 calc(var(--gap) + 3px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 30px minmax(0, 1fr);
+  align-items: center;
+}
+
+.matches .strip::before,
+.strip .team::before {
+  background: linear-gradient(to right, #4526c4, #3a1fae);
+  box-shadow: 0 3px 0 rgba(16, 5, 52, 0.85);
+}
+
+.strip .team {
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.strip .team img {
+  flex: none;
+  width: calc(var(--strip, var(--line)) + 5px);
+  height: calc(var(--strip, var(--line)) + 5px);
+  margin: -4px 0 -2px;
+  filter: drop-shadow(0 2px 2px rgba(4, 2, 12, 0.45));
+}
+
+.strip b {
+  flex: 1;
+  min-width: 0;
+  font: 800 clamp(17px, 2.5vh, 21px) / 1 var(--display);
+  white-space: nowrap;
+}
+
+.strip strong {
+  font: 900 clamp(20px, 3.1vh, 27px) / 1 var(--display);
+  font-variant-numeric: tabular-nums;
+  color: var(--gold);
+}
+
+.strip em {
+  font: 800 16px/1 var(--display);
+  color: var(--mist);
+  text-align: center;
+}
+
+.strip .is-beaten :is(b, strong) {
+  color: #a99ce6;
+}
+
+.strip .is-beaten img {
+  filter: saturate(0.6) brightness(0.72);
+}
+
+.strip .is-open b {
+  font: 600 clamp(14px, 4vw, 16px) / 1 "Barlow Condensed", "Arial Narrow", sans-serif;
+  color: #a99ce6;
+}
+
+/* In the list the two of a match look at each other: the crests are outside and the scores meet. */
+.matches .strip .team {
+  padding: 0 5px 2px 1px;
+}
+
+.matches .strip .team::before {
+  display: none;
+}
+
+.matches .strip .team:last-child {
+  flex-direction: row-reverse;
+  padding: 0 1px 2px 5px;
+}
+
+.matches .strip .team:last-child b {
+  text-align: right;
+}
+
+.matches .strip:not(:has(em)) {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 14px;
+}
+
+.matches .strip:not(:has(em))::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 8px;
+  height: 3px;
+  margin: -2px 0 0 -4px;
+  border-radius: 1px;
+  background: var(--mist);
+}
+
+.matches .strip.is-own::before {
+  background: linear-gradient(to right, #7443ff, var(--violet));
+  box-shadow:
+    0 0 0 2px var(--rim),
+    0 3px 0 2px #2a0f86;
+}
+
+/* ---- the knock-out ---- */
+
+.panel[data-tab="knockOut"] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 30px;
+  align-content: start;
+  padding-top: calc(var(--step) * 0.9);
+}
+
+.semis {
+  display: grid;
+  gap: calc(var(--step) * 1.5);
+}
+
+/* The final stands halfway between the two that lead to it, and the match for third place hangs under it. */
+.last {
+  position: relative;
+  align-self: center;
+}
+
+.third {
+  position: absolute;
+  inset: calc(100% + var(--step) * 1.9) 0 auto;
+}
+
+:is(.semi, .last) .headed {
+  display: block;
+  padding-left: 4px;
+}
+
+:is(.semi, .last) .strip {
+  margin-top: calc(var(--gap) + 2px);
+  display: grid;
+  gap: 3px;
+}
+
+:is(.semi, .last) .team {
+  height: calc(var(--line) + 1px);
+  padding: 0 9px 2px 2px;
+}
+
+:is(.semi, .last) .team:not(.is-open) b {
+  font-size: clamp(16px, 4.5vw, 19px);
+}
+
+:is(.semi, .last) .team img {
+  width: var(--line);
+  height: var(--line);
+  margin: -2px 0 -1px;
+}
+
+:is(.semi, .last) .is-open {
+  padding-left: 11px;
+}
+
+:is(.semi, .last) .strip em {
+  font-size: 14px;
+  line-height: 12px;
+}
+
+.strip .is-open::before {
+  background: rgba(58, 30, 160, 0.55);
+}
+
+:is(.semi, .last) .is-own .team:not(.is-beaten, .is-open)::before {
+  background: linear-gradient(to right, #7443ff, var(--violet));
+}
+
+/* The way from the two semi-finals to the final. */
+.semi {
+  position: relative;
+}
+
+.semi::after {
+  content: "";
+  position: absolute;
+  left: calc(100% + 4px);
+  top: calc(50% + 11px);
+  bottom: calc(var(--step) * -0.75);
+  width: 13px;
+  box-sizing: border-box;
+  border: solid #7a4dff;
+  border-width: 3px 3px 0 0;
+  border-radius: 0 7px 0 0;
+}
+
+.semi + .semi::after {
+  top: calc(var(--step) * -0.75);
+  bottom: calc(50% - 11px);
+  border-width: 0 3px 3px 0;
+  border-radius: 0 0 7px;
+}
+
+.last::before {
+  content: "";
+  position: absolute;
+  right: calc(100% + 3px);
+  top: 50%;
+  width: 11px;
+  height: 3px;
+  margin-top: -1px;
+  background: #7a4dff;
+}
+
+.ui .cup .ways {
+  margin-top: calc(var(--step) - 2px);
+}
+
+/* ---- it is won ---- */
+
+.prize {
+  z-index: 4;
+  overflow: hidden;
+  justify-content: center;
+}
+
+.prize .deck {
+  --lift: clamp(8px, 1.9vh, 18px);
+  align-items: center;
+  padding-top: calc(var(--safe-top) + 14px);
+  text-align: center;
+}
+
+.prize .rays {
+  background: repeating-conic-gradient(rgba(255, 236, 170, 0.17) 0 9deg, rgba(255, 255, 255, 0) 9deg 24deg);
+}
+
+.trophy {
+  position: relative;
+  height: clamp(210px, 47vh, 430px);
+  aspect-ratio: 374 / 520;
+}
+
+.trophy::before {
+  content: "";
+  position: absolute;
+  inset: -14% -38%;
+  background: radial-gradient(closest-side, rgba(255, 238, 180, 0.62), rgba(255, 122, 200, 0.24) 56%, rgba(255, 42, 134, 0));
+}
+
+.trophy img {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+/* Where the light catches it. */
+.trophy i {
+  position: absolute;
+  left: 34%;
+  top: 9%;
+  width: 21%;
+  aspect-ratio: 1;
+  background: #fff;
+  clip-path: polygon(50% 0, 55% 45%, 100% 50%, 55% 55%, 50% 100%, 45% 55%, 0 50%, 45% 45%);
+}
+
+.trophy i:nth-of-type(2) {
+  left: 72%;
+  top: 25%;
+  width: 15%;
+}
+
+.trophy i:nth-of-type(3) {
+  left: 23%;
+  top: 74%;
+  width: 13%;
+}
+
+.prize h2 {
+  margin-top: var(--lift);
+  font-size: min(84px, 20vw, 11.5vh);
+}
+
+/* The page behind it is as dark as its edge would be, so its edge is lit, as on the page after a match. */
+.prize .lit::before {
+  color: #6236f0;
+  -webkit-text-stroke: 0.11em #6236f0;
+}
+
+.prize .cup-line {
+  margin-top: calc(var(--lift) + 4px);
+  font-size: clamp(21px, 6vw, 26px);
+}
+
+.prize .cup-line.is-next {
+  margin-top: 5px;
+  color: var(--gold);
+}
+
+.ui .prize .action {
+  width: 100%;
+  max-width: 330px;
+  margin-top: calc(var(--lift) + 10px);
+}
+
+/* The captain lifts it in the hall behind the page: what is said stands over him and at his feet, and the page
+   has no picture of its own. */
+.prize:not(.is-hall) .marquee,
+.is-hall :is(.rays, .trophy, .deck h2) {
+  display: none;
+}
+
+.prize.is-hall {
+  justify-content: space-between;
+  background: linear-gradient(to bottom, rgba(18, 6, 58, 0.72), rgba(18, 6, 58, 0) 25%, rgba(18, 6, 58, 0) 66%, rgba(18, 6, 58, 0.9) 87%);
+}
+
+/* Room between the word and the cup under it. */
+.is-hall .marquee {
+  padding-bottom: 2.6vh;
+}
+
+.is-hall h2 {
+  margin: 0;
+  font-size: min(84px, 20.5vw, 11.5vh);
+}
+
+.is-hall .deck {
+  --lift: clamp(4px, 1vh, 10px);
+  padding-top: 0;
+}
+
+.is-hall .cup-line {
+  text-shadow: 0 2px 12px rgba(10, 3, 34, 0.9);
+}
+
+/* ---- on the page after a match ---- */
+
+.climb.is-cup {
+  grid-template: "cup name" auto "cup note" auto / 46px 1fr;
+}
+
+.climb.is-cup .pips {
+  display: none;
+}
+
+.climb img {
+  grid-area: cup;
+  width: auto;
+  height: 62px;
+  margin: -7px 0 -5px;
+  justify-self: center;
+}
+
+.climb:not(.is-cup) img {
+  display: none;
+}
+
+/* While the teams are being drawn there is nothing to press but the page itself. */
+.cup.is-drawing :is(.action, .ways, .tabs, .tie) {
+  pointer-events: none;
+}
+
+.is-drawing li:not(.is-in) {
+  visibility: hidden;
+}
+
+/* ---- how it all comes in ---- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .cups .title {
+    animation: title-in 0.42s cubic-bezier(0.2, 1.4, 0.4, 1) backwards;
+  }
+
+  .shelf button {
+    animation: cup-down 0.5s cubic-bezier(0.2, 1.3, 0.4, 1) 0.06s backwards;
+  }
+
+  .shelf button:nth-child(2) {
+    animation-delay: 0.14s;
+  }
+
+  .shelf button:nth-child(3) {
+    animation-delay: 0.22s;
+  }
+
+  .cups h2.is-hit {
+    animation: slam 0.36s cubic-bezier(0.2, 1.4, 0.3, 1) backwards;
+  }
+
+  .cups :is(.crests, .action, .quiet) {
+    animation: rise 0.38s cubic-bezier(0.16, 1.2, 0.3, 1) 0.26s backwards;
+  }
+
+  .cup-head .title {
+    animation: title-in 0.4s cubic-bezier(0.2, 1.4, 0.4, 1) backwards;
+  }
+
+  .cup-head img {
+    animation: cup-down 0.5s cubic-bezier(0.2, 1.3, 0.4, 1) 0.1s backwards;
+  }
+
+  .tie .side {
+    animation: slide-in 0.44s cubic-bezier(0.16, 1.2, 0.3, 1) 0.1s backwards;
+  }
+
+  .tie .side.is-mine {
+    --from: -112%;
+  }
+
+  .cup .action {
+    animation: rise 0.38s cubic-bezier(0.16, 1.3, 0.3, 1) 0.2s backwards;
+  }
+
+  /* Where everybody stood is seen first, and then who goes past whom. */
+  .group .is-moved {
+    z-index: 1;
+    animation: settle 0.62s cubic-bezier(0.3, 1.25, 0.4, 1) 0.75s backwards;
+  }
+
+  .group .is-new strong {
+    animation: number-land 0.46s cubic-bezier(0.2, 1.5, 0.4, 1) 0.5s backwards;
+  }
+
+  /* A team drops into its group. */
+  .is-drawing li.is-in {
+    animation: drawn 0.42s cubic-bezier(0.2, 1.35, 0.4, 1);
+  }
+
+  .is-drawing li.is-in img {
+    animation: crest-land 0.5s cubic-bezier(0.2, 1.5, 0.4, 1);
+  }
+
+  .cup.is-drawing :is(.action, .ways, .tie) {
+    animation: none;
+    opacity: 0;
+  }
+
+  .trophy img {
+    animation: cup-up 0.9s cubic-bezier(0.2, 1.3, 0.3, 1) backwards;
+  }
+
+  .trophy i {
+    animation: glint 2.6s ease-in-out 1s infinite backwards;
+  }
+
+  .trophy i:nth-of-type(2) {
+    animation-delay: 1.9s;
+  }
+
+  .trophy i:nth-of-type(3) {
+    animation-delay: 2.6s;
+  }
+
+  .prize h2 {
+    animation: slam 0.5s cubic-bezier(0.2, 1.4, 0.3, 1) 0.5s backwards;
+  }
+
+  .prize :is(.cup-line, .action, .quiet) {
+    animation: rise 0.36s cubic-bezier(0.16, 1.2, 0.3, 1) 0.85s backwards;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The word lands as he has it over his head, and what comes after it waits until it has been seen. */
+  .is-hall h2 {
+    animation: slam 0.5s cubic-bezier(0.2, 1.4, 0.3, 1) 1.52s backwards;
+  }
+
+  .is-hall :is(.cup-line, .action, .quiet) {
+    animation-delay: 2.7s;
+  }
+}
+
+@keyframes cup-down {
+  from {
+    opacity: 0;
+    transform: translateY(-60px);
+  }
+}
+
+@keyframes cup-up {
+  from {
+    opacity: 0;
+    transform: translateY(46%) scale(0.5) rotate(-12deg);
+  }
+}
+
+@keyframes settle {
+  from {
+    transform: translateY(calc(var(--by) * var(--pitch)));
+  }
+}
+
+@keyframes drawn {
+  from {
+    opacity: 0;
+    transform: translateY(-90px) scale(1.24);
+  }
+}
+
+@keyframes glint {
+  0%,
+  42%,
+  100% {
+    opacity: 0;
+    transform: scale(0) rotate(0deg);
+  }
+  20% {
+    opacity: 1;
+    transform: scale(1) rotate(28deg);
+  }
+}
+
+/* On a short screen its pages give a little everywhere. */
+@media (max-height: 740px) {
+  .cups .deck {
+    --step: 7px;
+  }
+
+  .cups h2 {
+    font-size: 47px;
+  }
+
+  .cups .cup-line {
+    min-height: 1.14em;
+    font-size: 16.5px;
+    white-space: nowrap;
+  }
+}

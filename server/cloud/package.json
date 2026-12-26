@@ -1,0 +1,17 @@
+{
+  "name": "blockcourt-cloud",
+  "private": true,
+  "description": "Cloudflare's own tool, at one version and apart from the game, which has no need of it. Run it by the cloud scripts in the game's package.json.",
+  "scripts": {
+    "dev": "wrangler dev --port 8787 --var \"ORIGINS:http://localhost:5173, http://localhost:4173\"",
+    "login": "wrangler login --scopes account:read user:read workers:write workers_scripts:write workers_tail:read",
+    "deploy": "wrangler deploy",
+    "logs": "wrangler tail --format pretty",
+    "season:dev": "wrangler dev --config season.jsonc --port 8788 --var \"ORIGINS:http://localhost:5173, http://localhost:4173\"",
+    "season:deploy": "wrangler deploy --config season.jsonc",
+    "season:logs": "wrangler tail --config season.jsonc --format pretty"
+  },
+  "devDependencies": {
+    "wrangler": "4.173.1"
+  }
+}

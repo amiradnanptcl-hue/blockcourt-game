@@ -1,0 +1,82 @@
+# Builds the game and runs every test, on each push that could change either and on each pull request. It publishes nothing.
+# The tests go in parts that need nothing of each other, so the whole takes as long as the longest of them.
+name: Checks
+
+on:
+  push:
+    # Not for tags: a release is made of a commit that has been through this already.
+    branches: ["**"]
+    paths-ignore: ["**/*.md", "docs/**", "LICENSE", ".github/ISSUE_TEMPLATE/**"]
+  pull_request:
+    paths-ignore: ["**/*.md", "docs/**", "LICENSE", ".github/ISSUE_TEMPLATE/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push to the same branch makes an older run pointless.
+concurrency:
+  group: checks-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build, Node ${{ matrix.node }}
+    # A pull request out of this repository itself has been through it as a push.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        # The oldest that package.json promises, and the one the game is made with.
+        node: ["22.12.0", "24"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: "${{ matrix.node }}", cache: npm }
+      - run: npm ci
+      - name: Types, build, and the size of the downloads
+        run: npm run build
+      - name: The match server for a machine of our own
+        run: npm run server:build
+      - name: Known holes in what ships
+        if: matrix.node == '24'
+        run: npm audit --omit=dev
+      - name: Every package signed by the registry it came from
+        if: matrix.node == '24'
+        run: npm audit signatures
+
+  tests:
+    name: Tests, ${{ matrix.part }}
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - part: the picture
+            files: test/render
+          - part: pages, season, championship and the shot
+            files: --exclude "test/render/**" --exclude "test/match/**" --exclude "test/net/**" --exclude "test/tables/**"
+          - part: play
+            files: test/match --exclude "**/teambalance*" --exclude "**/teameasy*" --exclude "**/teammates*" --exclude "**/teamlevels*" --exclude "**/match/replay*" --exclude "**/teamreplay*"
+          - part: whole matches, one
+            files: test/match/teambalance.test.ts test/match/teammates.test.ts
+          - part: whole matches, two
+            files: test/match/teameasy.test.ts test/match/teamlevels.test.ts
+          - part: online, tables and speed
+            files: test/net test/tables
+            # These two measure time, so nothing may run beside them.
+            alone: test/match/replay.test.ts test/match/teamreplay.test.ts
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: "24", cache: npm }
+      - run: npm ci
+      - run: npx vitest run --reporter=default --reporter=github-actions ${{ matrix.files }}
+      - if: matrix.alone
+        run: npx vitest run --reporter=default --reporter=github-actions --no-file-parallelism ${{ matrix.alone }}

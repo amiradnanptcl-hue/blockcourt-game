@@ -1,0 +1,505 @@
+/* The ball somebody plays with: the page where it is picked, the way to it from the home screen, and
+   the news of a new one at the end of a match. Builds on style.css, match.css and goals.css. */
+
+.ball-art {
+  flex: none;
+  display: block;
+  background-repeat: no-repeat;
+}
+
+/* ---- the page ---- */
+
+.ballpage {
+  justify-content: space-between;
+}
+
+/* Enough of the dark for the name of the page and the stars to stand on. */
+.ballpage::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: 108px;
+  background: linear-gradient(to bottom, rgba(18, 6, 58, 0.86), rgba(18, 6, 58, 0));
+}
+
+.ballpage .marquee {
+  align-items: center;
+  justify-content: space-between;
+}
+
+.ballpage .title {
+  align-self: center;
+  font-size: clamp(38px, 12.2vw, 50px);
+}
+
+.purse {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.purse b {
+  font: 900 clamp(32px, 10vw, 42px) / 1 var(--display);
+}
+
+.purse .star {
+  font-size: clamp(29px, 9vw, 38px);
+}
+
+.ballpage .deck {
+  --step: clamp(8px, 1.6vh, 14px);
+  padding-top: clamp(20px, 3.4vh, 34px);
+}
+
+/* What it is called is lit in the colours of the trail it leaves. */
+.called {
+  text-align: center;
+}
+
+.called .lit {
+  display: inline-block;
+  font: 900 clamp(42px, 13.4vw, 58px) / 1 var(--display);
+  transform: skewX(var(--lean));
+}
+
+.called .lit em {
+  background-image: linear-gradient(to bottom, var(--rim) 10%, var(--top) 40%, var(--foot) 86%);
+}
+
+.called p {
+  margin: 4px 0 0;
+  font-size: 20px;
+  line-height: 1.15;
+}
+
+.called.is-far p {
+  color: var(--gold);
+}
+
+.balls {
+  --tile: clamp(54px, 8.8vh, 76px);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: calc(var(--step) + 11px) 9px;
+  margin-top: calc(var(--step) + 14px);
+  padding: 0 6px;
+}
+
+.ui .balls button {
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  height: var(--tile);
+  padding: 0 0 7px;
+  border: 0;
+  background: none;
+  color: #d9d2ff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: calc(var(--tile) * 0.05);
+}
+
+.balls button::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  border-radius: 10px;
+  transform: skewX(var(--lean));
+  background: linear-gradient(to bottom, #4526c4, #24116a);
+  box-shadow: 0 5px 0 #1f0d5c;
+}
+
+.balls .ball-art {
+  width: calc(var(--tile) * 0.84);
+  height: calc(var(--tile) * 0.84);
+  filter: drop-shadow(0 4px 3px rgba(4, 2, 12, 0.5));
+  transition: transform 0.2s cubic-bezier(0.2, 1.5, 0.4, 1);
+}
+
+.balls b,
+.balls span {
+  font: 800 clamp(15px, 4.4vw, 18px) / 1 var(--display);
+}
+
+.balls span {
+  display: none;
+  align-items: center;
+  gap: 4px;
+  color: var(--gold);
+}
+
+/* Not yet: it can be seen, and what it takes. */
+.balls .is-far b {
+  display: none;
+}
+
+.balls .is-far span {
+  display: flex;
+}
+
+.balls .is-far:not([aria-pressed="true"]) .ball-art {
+  filter: saturate(0.7) brightness(0.5);
+}
+
+.ui .balls button[aria-pressed="true"] {
+  color: var(--deep);
+}
+
+.balls button[aria-pressed="true"]::before {
+  background: linear-gradient(to bottom, var(--top), var(--foot));
+  box-shadow:
+    0 0 0 3px var(--rim),
+    0 5px 0 3px var(--edge),
+    0 12px 24px rgba(4, 2, 12, 0.5);
+}
+
+.balls [aria-pressed="true"] .ball-art {
+  transform: translateY(calc(var(--tile) * -0.07)) scale(1.14);
+}
+
+.balls [aria-pressed="true"] span {
+  color: var(--deep);
+}
+
+.balls .ribbon,
+.my-ball .ribbon {
+  position: absolute;
+  top: -9px;
+  right: -3px;
+  isolation: isolate;
+  padding: 3px 8px 4px;
+  font: 800 15px/1 var(--display);
+  color: var(--white);
+}
+
+.balls .ribbon::before,
+.my-ball .ribbon::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 5px;
+  transform: skewX(var(--lean));
+  background: var(--deep);
+  box-shadow: 0 0 0 2px #7a4dff;
+}
+
+.balls .is-new .ribbon::before,
+.my-ball .ribbon::before {
+  background: var(--pink);
+  box-shadow: 0 3px 0 #8a1462;
+}
+
+.ribbon:empty {
+  display: none;
+}
+
+.ui .balls button:active {
+  transform: translateY(3px);
+}
+
+/* The balls of a season's track, smaller, and only for whoever has one. */
+.balls.is-more {
+  --tile: clamp(42px, 6.7vh, 58px);
+  display: none;
+  margin-top: calc(var(--step) + 9px);
+}
+
+.has-more .balls.is-more {
+  display: grid;
+}
+
+.balls [hidden] {
+  display: none;
+}
+
+.star-how {
+  margin: calc(var(--step) + 11px) 6px 0;
+  font-size: 18px;
+  line-height: 1.18;
+  text-align: center;
+  text-wrap: balance;
+  color: var(--mist);
+}
+
+.ui .ballpage .action {
+  min-height: clamp(44px, 6.4vh, 56px);
+  margin: calc(var(--step) + 2px) 0 6px;
+}
+
+@media (max-height: 760px) {
+  .called .lit {
+    font-size: clamp(36px, 11vw, 46px);
+  }
+
+  .called p {
+    margin-top: 1px;
+    font-size: 18px;
+  }
+
+  .star-how {
+    font-size: 16px;
+  }
+}
+
+/* On a wide screen the dark stands behind what is under the ball, and not in front of the ball. */
+@media (min-width: 640px) and (min-height: 621px) {
+  .ballpage::before {
+    display: none;
+  }
+
+  .ballpage .deck {
+    overflow: visible;
+  }
+
+  .ballpage .deck::before {
+    content: "";
+    position: absolute;
+    inset: 0 -150px;
+    z-index: -1;
+    background: linear-gradient(to right, rgba(18, 6, 58, 0), var(--deep) 190px, var(--deep) calc(100% - 190px), rgba(18, 6, 58, 0));
+    -webkit-mask: linear-gradient(to bottom, rgba(0, 0, 0, 0), #000 88px);
+    mask: linear-gradient(to bottom, rgba(0, 0, 0, 0), #000 88px);
+  }
+}
+
+/* Lying down there is hardly room for the eight of them. */
+@media (max-height: 620px) {
+  .star-how {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ballpage .title {
+    animation: title-in 0.42s cubic-bezier(0.2, 1.4, 0.4, 1) backwards;
+  }
+
+  .purse {
+    animation: rise 0.36s cubic-bezier(0.16, 1.3, 0.3, 1) 0.1s backwards;
+  }
+
+  .balls button {
+    animation: rise 0.36s cubic-bezier(0.16, 1.3, 0.3, 1) 0.14s backwards;
+  }
+
+  .balls button:nth-child(4n + 2) {
+    animation-delay: 0.17s;
+  }
+
+  .balls button:nth-child(4n + 3) {
+    animation-delay: 0.2s;
+  }
+
+  .balls button:nth-child(4n) {
+    animation-delay: 0.23s;
+  }
+
+  /* Another is looked at: its name lands under it. */
+  .called.is-hit .lit {
+    animation: called 0.4s cubic-bezier(0.2, 1.5, 0.4, 1);
+  }
+}
+
+@keyframes called {
+  from {
+    opacity: 0;
+    transform: skewX(var(--lean)) translateY(-14px) scale(1.34);
+  }
+}
+
+/* ---- the way to it: in the corner of the home screen, with the stars there are ---- */
+
+.ui .my-ball {
+  position: absolute;
+  left: calc(var(--safe-left) + 9px);
+  top: calc(var(--safe-top) + 8px);
+  isolation: isolate;
+  min-height: 44px;
+  padding: 0 17px 1px 0;
+  border: 0;
+  background: none;
+  color: var(--white);
+  display: grid;
+  grid-template: "art name" auto "art count" auto / 44px auto;
+  align-content: center;
+  align-items: center;
+  gap: 1px 7px;
+  text-align: left;
+}
+
+.my-ball::before {
+  content: "";
+  position: absolute;
+  inset: 2px 4px 5px 17px;
+  z-index: -1;
+  border-radius: 9px;
+  transform: skewX(var(--lean));
+  background: linear-gradient(to bottom, #4a27c9, var(--violet-2));
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.26),
+    0 4px 0 #1f0c62,
+    0 9px 16px rgba(4, 2, 12, 0.4);
+}
+
+.my-ball .ball-art {
+  grid-area: art;
+  width: 44px;
+  height: 44px;
+  filter: drop-shadow(0 3px 3px rgba(4, 2, 12, 0.5));
+}
+
+.my-ball b {
+  align-self: end;
+  font: 800 17px/1 var(--display);
+}
+
+.my-ball span {
+  align-self: start;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font: 600 15px/1 "Barlow Condensed", "Arial Narrow", sans-serif;
+  color: #ffe9a0;
+}
+
+.my-ball .star {
+  font-size: 14px;
+}
+
+/* Beside the words, not over them. */
+.my-ball .ribbon {
+  top: -5px;
+  right: -31px;
+}
+
+.ui .my-ball:active {
+  transform: translateY(3px);
+}
+
+/* ---- a new one, at the end of a match ---- */
+
+.ui .won-ball {
+  grid-column: 1 / -1;
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 54px;
+  margin-top: 12px;
+  padding: 0 14px 3px 74px;
+  border: 0;
+  background: none;
+  color: var(--white);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 19px;
+  line-height: 1.08;
+  text-align: left;
+  text-wrap: balance;
+}
+
+.ui .won-ball[hidden] {
+  display: none;
+}
+
+.won-ball::before {
+  content: "";
+  position: absolute;
+  inset: 0 5px;
+  z-index: -1;
+  border-radius: 10px;
+  transform: skewX(var(--lean));
+  background: linear-gradient(to bottom, #6b2bff, #4415b8);
+  box-shadow:
+    inset 0 0 0 2px var(--gold),
+    0 5px 0 #8f5a10,
+    0 0 26px rgba(255, 190, 40, 0.34);
+}
+
+.won-ball .ball-art {
+  position: absolute;
+  left: 4px;
+  bottom: -3px;
+  width: 66px;
+  height: 66px;
+  filter: drop-shadow(0 4px 4px rgba(4, 2, 12, 0.5));
+}
+
+/* As wide with the one word as with the other, so that nothing moves when it is pressed. */
+.won-ball b {
+  position: relative;
+  isolation: isolate;
+  flex: none;
+  box-sizing: border-box;
+  min-width: 86px;
+  padding: 9px 10px 10px;
+  text-align: center;
+  font: 900 20px/1 var(--display);
+  color: var(--deep);
+}
+
+.won-ball b::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 7px;
+  transform: skewX(var(--lean));
+  background: linear-gradient(to bottom, var(--gold), var(--gold-2));
+  box-shadow:
+    inset 0 2px 0 var(--rim),
+    0 3px 0 var(--hot-edge);
+}
+
+.ui .won-ball:active:not(:disabled) {
+  transform: translateY(3px);
+}
+
+.won-ball:disabled b {
+  color: var(--gold);
+}
+
+.won-ball:disabled b::before {
+  background: rgba(18, 6, 58, 0.5);
+  box-shadow: none;
+}
+
+/* It takes the room of one more of the things that were counted. */
+.has-stars.has-ball .stats tr:nth-child(n + 4) {
+  display: none;
+}
+
+@media (max-height: 760px) {
+  .has-stars.has-ball .stats tr:nth-child(n + 3) {
+    display: none;
+  }
+
+  .ui .won-ball {
+    min-height: 48px;
+    margin-top: 9px;
+    padding-left: 66px;
+    font-size: 18px;
+  }
+
+  .won-ball .ball-art {
+    width: 58px;
+    height: 58px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .won-ball {
+    animation: rise 0.36s cubic-bezier(0.16, 1.2, 0.3, 1) 1.2s backwards;
+  }
+
+  .won-ball .ball-art {
+    animation: roll-in 0.62s cubic-bezier(0.2, 0.9, 0.3, 1) 1.26s backwards;
+  }
+}

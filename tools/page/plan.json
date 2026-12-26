@@ -1,0 +1,54 @@
+{
+  "about": "The film of the front page, cut to the game's own tune. Times are in beats (99 a minute), pictures are counted at 30 a second. 'hit' says which picture of a take falls on which beat, and 'quick' which pictures of it run how much faster.",
+  "bpm": 99,
+  "fps": 30,
+  "end": 86,
+  "clips": [
+    { "at": 0, "take": "arenaOpen", "hit": [95, 4], "lands": [4] },
+    { "at": 4.5, "take": "block", "hit": [28, 6], "lands": [6] },
+    { "at": 6.5, "take": "arenaDunk", "hit": [43, 8], "lands": [8] },
+    { "at": 9, "take": "streetOpen", "hit": [95, 12], "lands": [12], "wipe": true },
+    { "at": 12.5, "take": "cross", "hit": [62, 16], "lands": [16] },
+    { "at": 16.5, "take": "spin", "hit": [73, 20.25], "lands": [20.25] },
+    { "at": 21.1, "take": "beachOpen", "hit": [95, 24], "lands": [24], "wipe": true },
+    { "at": 24.5, "take": "back", "hit": [41, 26.55], "lands": [] },
+    { "at": 28, "take": "round", "hit": [55, 31], "lands": [31] },
+    { "at": 32, "scene": "phones", "wipe": true, "lands": [35, 37, 39] },
+    { "at": 40, "scene": "teams", "lands": [] },
+    { "at": 44, "scene": "modes", "lands": [] },
+    { "at": 53, "take": "lob", "hit": [34, 54.87], "quick": [40, 62, 2], "lands": [54.87, 56.03], "wipe": true },
+    { "at": 56.5, "take": "steal", "hit": [51, 59], "lands": [59] },
+    { "at": 59.7, "take": "hotDunk", "hit": [42, 62], "lands": [62] },
+    { "at": 62.5, "take": "fire", "hit": [76, 66], "lands": [66.1] },
+    { "at": 66.4, "take": "fade", "hit": [30, 68], "lands": [] },
+    { "at": 70, "take": "rim", "hit": [18, 71], "lands": [71] },
+    { "at": 72.7, "take": "joy", "hit": [24, 74], "quick": [34, 56, 2], "lands": [] },
+    { "at": 76.5, "scene": "end", "wipe": true, "lands": [80] }
+  ],
+  "phones": [
+    { "folder": "arena", "hit": [99, 35] },
+    { "folder": "street", "hit": [154, 37] },
+    { "folder": "beach", "hit": [139, 39] }
+  ],
+  "words": [
+    { "from": 4.55, "till": 8.45, "big": "The Arena", "small": "Dragons against Riptide" },
+    { "from": 9.4, "till": 12.35, "big": "The Street", "small": "Ninjas against Voltage" },
+    { "from": 12.7, "till": 16.4, "big": "Crossover", "small": "Swipe sideways" },
+    { "from": 16.75, "till": 20.6, "big": "Spin Move", "small": "Flick up on the run" },
+    { "from": 21.5, "till": 24.4, "big": "The Beach", "small": "Flamingos against Frost" },
+    { "from": 24.75, "till": 27.85, "big": "Step-Back", "small": "Flick down, then shoot" },
+    { "from": 28.25, "till": 31.75, "big": "360 Dunk", "small": "Slide sideways in the air" },
+    { "from": 53.4, "till": 56.35, "big": "Alley-Oop", "small": "Tap Pass, then tap as it gets there" },
+    { "from": 56.65, "till": 59.6, "big": "Steal", "small": "Tap in time" },
+    { "from": 62.7, "till": 66.3, "big": "On Fire", "small": "Three baskets in a row" },
+    { "from": 66.6, "till": 69.8, "big": "Fadeaway", "small": "Pull back as you shoot" }
+  ],
+  "modes": [
+    { "pages": ["online", "homeArena"], "big": "Play Online", "small": "Send a friend a link" },
+    { "pages": ["cup", "tables"], "big": "Championship", "small": "Eight teams, one cup" },
+    { "pages": ["track", "league"], "big": "Season One", "small": "Sixteen looks to win" },
+    { "pages": ["leaders", "week"], "big": "Leaderboard", "small": "The world, or your country" }
+  ],
+  "burst": { "from": 76.9, "whole": 80 },
+  "play": 81
+}

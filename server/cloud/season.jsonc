@@ -1,0 +1,37 @@
+// The season's server as Cloudflare runs it, on the free plan and in the same account as the hall (wrangler.jsonc). The two are
+// put there apart from each other: this one never cuts a match. docs/hosting.md says how.
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "blockcourt-season",
+  // With more than one account there, name the right one here as "account_id".
+  "main": "season.ts",
+  "compatibility_date": "2026-12-08",
+  "minify": true,
+
+  // It has one address of Cloudflare's own, and none for each version that was ever put there.
+  "workers_dev": true,
+  "preview_urls": false,
+
+  "vars": {
+    // The pages that may ask, separated by commas.
+    "ORIGINS": "https://blockcourt.vercel.app",
+    // Where in the world the objects are made: https://developers.cloudflare.com/durable-objects/reference/data-location/
+    // The tables stay where they were first made, whatever this says later.
+    "REGION": "apac-se"
+  },
+
+  "durable_objects": {
+    "bindings": [
+      { "name": "TABLES", "class_name": "SeasonTables" },
+      { "name": "CHECKERS", "class_name": "SeasonChecker" }
+    ]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["SeasonTables", "SeasonChecker"] }],
+
+  // What one network may ask in a minute (server/network.ts). A phone asks once for each match and now and then for the tables.
+  "ratelimits": [{ "name": "DOOR", "namespace_id": "1002", "simple": { "limit": 60, "period": 60 } }],
+
+  // Faults are written down. Who asked, and from where, is not.
+  "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false } },
+  "send_metrics": false
+}

@@ -1,0 +1,428 @@
+/* The page where the teams are chosen. Two plates in the teams' own colours, each under its captain,
+   and the eight crests to choose from. Builds on style.css and match.css. */
+
+.teams {
+  justify-content: space-between;
+}
+
+/* Enough of the dark for the name of the page to stand on, and no more: the heads begin right under it. */
+.teams::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: 108px;
+  background: linear-gradient(to bottom, rgba(18, 6, 58, 0.86), rgba(18, 6, 58, 0));
+}
+
+.teams .title {
+  align-self: center;
+  font-size: clamp(38px, 12.2vw, 50px);
+  transform-origin: 50% 100%;
+}
+
+.teams .deck {
+  --step: clamp(8px, 1.7vh, 15px);
+  padding-top: clamp(38px, 6.4vh, 58px);
+}
+
+/* ---- whose team ---- */
+
+.sides {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+  padding: 0 5px;
+}
+
+.ui .sides .side {
+  --crest: clamp(50px, min(8vh, 15.2vw), 68px);
+  min-width: 0;
+  min-height: clamp(52px, 7.8vh, 66px);
+  padding: 3px 20px 5px 0;
+  border: 0;
+  background: none;
+  color: var(--deep);
+  display: grid;
+  grid-template: "crest name" auto "crest club" auto / var(--crest) 1fr;
+  column-gap: 3px;
+  align-content: center;
+  text-align: left;
+}
+
+.ui .sides .is-theirs {
+  grid-template: "name crest" auto "club crest" auto / 1fr var(--crest);
+  padding: 3px 0 5px 20px;
+  text-align: right;
+}
+
+/* The crest is bigger than the plate it is on, and hangs over its outer end. */
+.sides .crest {
+  margin: calc(var(--crest) * -0.16) 3px calc(var(--crest) * -0.08) -3px;
+  filter: drop-shadow(0 3px 3px rgba(4, 2, 12, 0.4));
+}
+
+.sides .is-theirs .crest {
+  margin-left: 3px;
+  margin-right: -3px;
+}
+
+.sides .side span {
+  align-self: end;
+  font-size: clamp(14px, 4.2vw, 17px);
+}
+
+.sides strong {
+  grid-area: club;
+  font: 900 clamp(23px, 7.1vw, 29px) / 1 var(--display);
+  white-space: nowrap;
+}
+
+.sides .is-long strong {
+  font-size: clamp(19px, 5.7vw, 23px);
+}
+
+/* The one that is being chosen for is lit all round. The other waits, and says what it is there for. */
+.sides .side[aria-pressed="true"] {
+  z-index: 1;
+}
+
+.sides .side[aria-pressed="true"]::before {
+  outline: 3px solid var(--rim);
+  outline-offset: -1px;
+}
+
+.sides .side.is-mine[aria-pressed="true"]::before {
+  box-shadow:
+    inset 0 2px 0 var(--mine-rim),
+    0 6px 0 var(--mine-edge),
+    0 0 26px var(--mine);
+}
+
+.sides .side.is-theirs[aria-pressed="true"]::before {
+  box-shadow:
+    inset 0 2px 0 var(--theirs-rim),
+    0 6px 0 var(--theirs-edge),
+    0 0 26px var(--theirs);
+}
+
+.sides .side[aria-pressed="false"]::before {
+  filter: saturate(0.8) brightness(0.72);
+}
+
+.sides .side[aria-pressed="false"] .crest {
+  filter: brightness(0.8);
+}
+
+.sides .side i {
+  position: absolute;
+  top: -21px;
+  isolation: isolate;
+  padding: 3px 11px 4px;
+  font: 800 16px/1 var(--display);
+  color: var(--deep);
+}
+
+.sides .is-mine i {
+  right: 14px;
+}
+
+.sides .is-theirs i {
+  left: 14px;
+}
+
+.sides .side i::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 5px;
+  transform: skewX(var(--lean));
+  background: var(--rim);
+  box-shadow: 0 3px 0 #8a1462;
+}
+
+.sides .side[aria-pressed="true"] i {
+  display: none;
+}
+
+.ui .sides .side:active {
+  transform: translateY(3px);
+}
+
+.sides > .lit {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 2;
+  font: 900 clamp(25px, 7.4vw, 31px) / 1 var(--display);
+  word-spacing: 0;
+  transform: translate(-50%, -52%) skewX(var(--lean));
+  pointer-events: none;
+}
+
+/* ---- the eight ---- */
+
+.crests {
+  --tile: clamp(50px, 8.2vh, 70px);
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: calc(var(--step) + 5px) 9px;
+  margin-top: calc(var(--step) + 14px);
+  padding: 0 6px;
+}
+
+/* It points at the plate they are for. */
+.crests::before {
+  content: "";
+  position: absolute;
+  left: 25%;
+  top: calc(-1 * var(--step) - 3px);
+  width: 20px;
+  height: 9px;
+  margin-left: -10px;
+  background: var(--rim);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  transition: left 0.24s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+.teams.is-theirs .crests::before {
+  left: 75%;
+}
+
+.ui .crests button {
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  height: var(--tile);
+  padding: 0 0 5px;
+  border: 0;
+  background: none;
+  color: #d9d2ff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.crests button::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  border-radius: 10px;
+  transform: skewX(var(--lean));
+  background: linear-gradient(to bottom, #4526c4, #24116a);
+  box-shadow: 0 5px 0 #1f0d5c;
+}
+
+.crests img {
+  --crest: calc(var(--tile) * 0.86);
+  flex: none;
+  width: var(--crest);
+  height: var(--crest);
+  margin-bottom: calc(var(--tile) * -0.06);
+  filter: drop-shadow(0 3px 3px rgba(4, 2, 12, 0.45));
+}
+
+.crests b {
+  position: relative;
+  font: 800 clamp(15px, 4.4vw, 18px) / 1 var(--display);
+}
+
+.ui .crests button[aria-pressed="true"] {
+  color: var(--deep);
+}
+
+.crests button[aria-pressed="true"]::before {
+  background: linear-gradient(to bottom, var(--top), var(--foot));
+  box-shadow:
+    0 0 0 3px var(--rim),
+    0 5px 0 3px var(--edge),
+    0 12px 24px rgba(4, 2, 12, 0.5);
+}
+
+.crests .is-taken img {
+  filter: saturate(0.5) brightness(0.62);
+}
+
+.crests i {
+  position: absolute;
+  left: 50%;
+  bottom: 27px;
+  isolation: isolate;
+  padding: 3px 9px 4px;
+  font: 800 15px/1 var(--display);
+  color: var(--white);
+  transform: translateX(-50%);
+}
+
+.crests i::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 5px;
+  transform: skewX(var(--lean));
+  background: var(--deep);
+  box-shadow: 0 0 0 2px #7a4dff;
+}
+
+.crests i:empty {
+  display: none;
+}
+
+.ui .crests button:active {
+  transform: translateY(3px);
+}
+
+/* ---- the same eight in one row, where somebody else is looked for ---- */
+
+.crests.is-row {
+  --tile: 44px;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 17px;
+  padding: 0 4px;
+}
+
+.crests.is-row::before {
+  display: none;
+}
+
+.ui .crests.is-row button {
+  padding: 0 0 2px;
+}
+
+.crests.is-row button::before {
+  border-radius: 7px;
+  box-shadow: 0 3px 0 #1f0d5c;
+}
+
+.crests.is-row button[aria-pressed="true"]::before {
+  box-shadow:
+    0 0 0 2px var(--rim),
+    0 3px 0 2px var(--edge);
+}
+
+.crests.is-row img {
+  --crest: 40px;
+  margin: 0;
+}
+
+/* The name of the one that is lit stands over the row. The others are read out. */
+.crests.is-row b {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* Between the two of them the dark is no wider than the page. */
+@media (min-width: 640px) {
+  .teams::before {
+    background: linear-gradient(to right, rgba(18, 6, 58, 0) calc(50% - 268px), var(--deep) calc(50% - 196px), var(--deep) calc(50% + 196px), rgba(18, 6, 58, 0) calc(50% + 268px));
+  }
+}
+
+/* ---- on, or back ---- */
+
+.ui .teams .action.is-ball {
+  --ball: clamp(66px, min(34vw, 11.6vh), 104px);
+  min-height: clamp(52px, 7.6vh, 66px);
+  margin-top: calc(var(--step) + 13px);
+}
+
+/* Two ways on from a page, side by side: of one width, and in line with the slab above them. One alone stands in the middle. */
+.ways {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: calc(var(--step, 14px) - 5px);
+  padding: 0 6px;
+}
+
+.ui .ways .quiet {
+  flex: 0 1 calc(50% - 4px);
+  min-width: 0;
+  min-height: clamp(40px, 5.4vh, 46px);
+  margin-top: 0;
+  padding: 0 6px 4px;
+}
+
+.ui .ways .quiet::before {
+  inset: 2px 0 6px;
+}
+
+/* It comes in once, as the two of them meet: each plate from its own side, and what is between them lands. */
+@media (prefers-reduced-motion: no-preference) {
+  .teams .title {
+    animation: title-in 0.42s cubic-bezier(0.2, 1.4, 0.4, 1) backwards;
+  }
+
+  .sides .side:not(.is-hit) {
+    animation: slide-in 0.44s cubic-bezier(0.16, 1.2, 0.3, 1) 0.06s backwards;
+  }
+
+  .sides .side.is-mine {
+    --from: -112%;
+  }
+
+  .sides > .lit {
+    animation: versus 0.4s cubic-bezier(0.2, 1.6, 0.4, 1) 0.36s backwards;
+  }
+
+  .crests button {
+    animation: rise 0.36s cubic-bezier(0.16, 1.3, 0.3, 1) 0.2s backwards;
+  }
+
+  .crests button:nth-child(4n + 2) {
+    animation-delay: 0.23s;
+  }
+
+  .crests button:nth-child(4n + 3) {
+    animation-delay: 0.26s;
+  }
+
+  .crests button:nth-child(4n) {
+    animation-delay: 0.29s;
+  }
+
+  .teams .action {
+    animation: rise 0.38s cubic-bezier(0.16, 1.3, 0.3, 1) 0.32s backwards;
+  }
+
+  .teams .action img {
+    animation: roll-in 0.6s cubic-bezier(0.2, 0.9, 0.3, 1) 0.36s backwards;
+  }
+
+  /* A team has been picked: its crest lands on the plate. */
+  .sides .is-hit .crest {
+    position: relative;
+    z-index: 1;
+    animation: crest-land 0.46s cubic-bezier(0.2, 1.5, 0.4, 1);
+  }
+}
+
+@keyframes title-in {
+  from {
+    opacity: 0;
+    transform: skewX(var(--lean)) translateY(-26px) scale(1.16);
+  }
+}
+
+@keyframes versus {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -52%) skewX(var(--lean)) scale(2.6);
+  }
+}
+
+@keyframes crest-land {
+  from {
+    transform: scale(1.7) rotate(-9deg);
+  }
+}

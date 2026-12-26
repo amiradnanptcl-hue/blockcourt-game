@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: A Hole in the Security
+    url: https://github.com/amiradnanptcl-hue/blockcourt-game/security/advisories/new
+    about: Please tell us where nobody else can read it, and not in an issue

@@ -1,0 +1,43 @@
+name: Something Is Wrong
+description: What you saw, where in the game, and on which phone
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you see, and what should have happened instead?
+    validations: { required: true }
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where in the game?
+      options: [Loading or home screen, Demo, Match against the computer, Online match, Championship, Season or Leaderboard, My Ball or teams, Somewhere else]
+    validations: { required: true }
+  - type: dropdown
+    id: court
+    attributes:
+      label: On which court?
+      options: [The Arena, The Street, The Beach, Not in a match]
+  - type: input
+    id: phone
+    attributes:
+      label: Phone and browser
+      placeholder: Samsung Galaxy A55, Chrome
+    validations: { required: true }
+  - type: dropdown
+    id: often
+    attributes:
+      label: How often?
+      options: [Every time, Now and then, Once so far]
+  - type: input
+    id: numbers
+    attributes:
+      label: Numbers of the test panel
+      description: Only if it was slow. Add ?debug=1 to the game's address, play for a minute, and copy what the panel says.
+      placeholder: 58 pictures a second, worst 41 ms, sharpness 1.5
+  - type: textarea
+    id: picture
+    attributes:
+      label: Picture or film
+      description: Drop it in here. For an online match, one from each phone helps most.

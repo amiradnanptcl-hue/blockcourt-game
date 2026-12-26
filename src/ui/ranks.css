@@ -1,0 +1,764 @@
+/* The page of the tables: the podium with the first three, those behind them, and this person's own place on
+   a slab of its own. Then the page that says what is kept of them. Builds on cup.css and season.css. */
+
+.ranks .deck {
+  height: 100%;
+}
+
+.ranks .cup-head {
+  flex: none;
+  min-height: clamp(52px, 9vh, 78px);
+  padding-right: 0;
+}
+
+.ranks .cup-head .title {
+  font-size: clamp(38px, min(13.4vw, 7.4vh), 54px);
+}
+
+.ui .ranks .tabs {
+  flex: none;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+/* The world or their own country: one slab in two halves, and the light goes to the one that is on show. */
+.wheres {
+  flex: none;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin: calc(var(--step) + 5px) 5px 0;
+}
+
+.wheres::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  border-radius: 8px;
+  transform: skewX(var(--lean));
+  background: #20105f;
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.14);
+}
+
+.ui .wheres button {
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  height: clamp(30px, 4.4vh, 37px);
+  padding: 0 8px 1px;
+  border: 0;
+  background: none;
+  color: var(--mist);
+  overflow: hidden;
+  font: 800 clamp(17px, 2.5vh, 20px) / 1 var(--display);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ui .wheres .is-long {
+  font-size: clamp(14px, 2vh, 16px);
+}
+
+.wheres button::before {
+  content: "";
+  position: absolute;
+  inset: 3px 2px;
+  z-index: -1;
+  border-radius: 6px;
+  transform: skewX(var(--lean));
+}
+
+.ui .wheres [aria-pressed="true"] {
+  color: var(--white);
+}
+
+.wheres [aria-pressed="true"]::before {
+  background: linear-gradient(to bottom, #8155ff, var(--violet));
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.5);
+}
+
+/* ---- the podium ---- */
+
+.podium {
+  --cup: clamp(46px, 8.8vh, 82px);
+  /* A step is as high as what is said on it, and the higher ones have the rest. */
+  --rise: clamp(8px, 1.7vh, 15px);
+  flex: none;
+  display: grid;
+  grid-template-columns: 1fr 1.12fr 1fr;
+  align-items: end;
+  gap: 5px;
+  margin: calc(var(--step) * 0.7) 5px 0 !important;
+}
+
+.podium li {
+  position: relative;
+  display: grid;
+  justify-items: center;
+}
+
+/* The cup stands on its step, and the number of it stands beside the cup. */
+.podium img {
+  width: auto;
+  height: var(--cup);
+  margin: 0 -22px -7px 0;
+  z-index: 1;
+  filter: drop-shadow(0 5px 5px rgba(4, 2, 12, 0.5));
+}
+
+.podium .is-gold img {
+  height: calc(var(--cup) * 1.16);
+  filter: drop-shadow(0 0 15px rgba(255, 214, 90, 0.6)) drop-shadow(0 5px 5px rgba(4, 2, 12, 0.5));
+}
+
+.podium div {
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: calc(clamp(15px, 2.25vh, 19px) * 1.96 + clamp(20px, 3.3vh, 29px) + 15px);
+  padding: 8px 4px calc(6px + var(--n) * var(--rise));
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: clamp(1px, 0.5vh, 4px);
+  color: var(--deep);
+  text-align: center;
+}
+
+.podium div::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 9px 9px 4px 4px;
+  transform: skewX(calc(var(--lean) / 2));
+  transform-origin: 50% 100%;
+  background: linear-gradient(to bottom, var(--metal), var(--metal-2));
+  box-shadow:
+    inset 0 3px 0 rgba(255, 255, 255, 0.72),
+    0 5px 0 rgba(16, 5, 52, 0.9);
+}
+
+.podium b {
+  position: absolute;
+  left: 1px;
+  bottom: calc(100% - 1px);
+  width: 31%;
+  font: 900 min(calc(var(--cup) * 0.58), 52px) / 0.82 var(--display);
+  text-align: center;
+  color: var(--metal);
+  transform: skewX(var(--lean));
+  transform-origin: 50% 100%;
+  filter: drop-shadow(0 3px 0 #2c10a0) drop-shadow(0 5px 5px rgba(4, 2, 12, 0.5));
+}
+
+.podium .is-gold b {
+  font-size: min(calc(var(--cup) * 0.7), 62px);
+}
+
+.podium strong {
+  font: 800 clamp(15px, 2.25vh, 19px) / 0.98 var(--display);
+}
+
+.podium em {
+  font: 900 clamp(20px, 3.3vh, 29px) / 1 var(--display);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Nobody stands there yet: the cup waits for somebody, and the step under it is dark. */
+.podium .is-free div {
+  color: var(--mist);
+}
+
+.podium .is-free div::before {
+  background: linear-gradient(to bottom, #4a2bc8, rgba(58, 31, 174, 0.3));
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.12);
+}
+
+.podium .is-me div::before {
+  outline: 3px solid var(--pink);
+  outline-offset: 1px;
+}
+
+/* While they are still being asked for there is no telling whose the cups are. */
+.is-waiting .podium b {
+  color: #7d5cf0;
+}
+
+.is-waiting .podium img {
+  filter: brightness(0) invert(0.16) sepia(1) saturate(6) hue-rotate(222deg) drop-shadow(0 0 1px #b79bff);
+  opacity: 0.8;
+}
+
+/* With nobody behind the first three the podium has the room to itself. */
+.is-few .podium {
+  --cup: clamp(60px, 13.4vh, 118px);
+  --rise: clamp(9px, 2.6vh, 24px);
+  flex: 1 1 auto;
+  align-content: center;
+}
+
+.is-few .podium div {
+  min-height: calc(clamp(17px, 2.6vh, 22px) * 1.96 + clamp(23px, 4.4vh, 38px) + 17px);
+}
+
+.is-few .podium strong {
+  font-size: clamp(17px, 2.6vh, 22px);
+}
+
+.is-few .podium em {
+  font-size: clamp(23px, 4.4vh, 38px);
+}
+
+.is-few .podium .is-free div {
+  align-content: center;
+  padding-top: 14px;
+}
+
+.is-few .ranked {
+  display: none;
+}
+
+/* ---- those behind them ---- */
+
+/* As many as there is room for. Those that do not fit whole stand in a second column, out of sight. */
+.ranked {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-flow: column wrap;
+  column-gap: 30px;
+  overflow: hidden;
+  margin: calc(var(--step) + 3px) 0 0 !important;
+  padding: 0 5px !important;
+}
+
+.ranked li {
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  flex: none;
+  width: 100%;
+  height: calc(var(--line) + var(--gap));
+  padding: 0 13px calc(var(--gap) + 2px) 13px;
+  display: grid;
+  grid-template-columns: 1.6em minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  font-size: clamp(17px, 2.5vh, 21px);
+}
+
+.ranked li::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 var(--gap);
+  z-index: -1;
+  border-radius: 7px;
+  transform: skewX(var(--lean));
+  background: linear-gradient(to right, #4526c4, #3a1fae);
+  box-shadow: 0 2px 0 rgba(16, 5, 52, 0.85);
+}
+
+.ranked b {
+  font: 800 1em/1 var(--display);
+  color: var(--mist);
+}
+
+.ranked strong {
+  font: 800 1em/1 var(--display);
+  white-space: nowrap;
+}
+
+.ranked em {
+  font: 900 1.08em/1 var(--display);
+  font-variant-numeric: tabular-nums;
+  color: var(--gold);
+}
+
+.ranked .is-me :is(b, strong, em) {
+  color: var(--deep);
+}
+
+.ranked .is-me::before {
+  background: linear-gradient(to bottom, var(--gold), var(--gold-2));
+}
+
+/* ---- why there is nothing to see ---- */
+
+.rank-note {
+  display: none;
+}
+
+.is-noted :is(.podium, .ranked) {
+  display: none;
+}
+
+.is-noted .rank-note {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 4px;
+  padding: 0 18px;
+}
+
+.rank-note p {
+  margin: 0;
+  font-size: clamp(19px, 2.8vh, 23px);
+  line-height: 1.24;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.ui .rank-note .action {
+  min-width: 200px;
+}
+
+/* ---- their own place ---- */
+
+.ui .my-rank {
+  flex: none;
+  position: relative;
+  isolation: isolate;
+  height: clamp(52px, 8.4vh, 68px);
+  margin: calc(var(--step) * 0.7) 5px 0;
+  padding: 0 15px 4px 16px;
+  border: 0;
+  background: none;
+  color: var(--white);
+  display: grid;
+  grid-template: "spot who worth" auto "of who worth" auto / auto minmax(0, 1fr) auto;
+  align-content: center;
+  align-items: center;
+  gap: 1px 13px;
+  text-align: left;
+}
+
+.ui .my-rank[hidden] {
+  display: none;
+}
+
+.my-rank::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 9px;
+  transform: skewX(var(--lean));
+  background: linear-gradient(to right, #4a27c9, #3a1fae);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.2),
+    0 5px 0 #1f0c62;
+}
+
+.my-rank.is-on::before {
+  background: linear-gradient(100deg, #cf1070, #ee2676 46%, #ff6a44 68%, var(--gold-2) 82%, var(--gold));
+  box-shadow:
+    inset 0 2px 0 rgba(255, 246, 208, 0.75),
+    0 5px 0 #7c0f58;
+}
+
+.my-rank b {
+  grid-area: spot;
+  align-self: end;
+  font: 900 clamp(27px, 4.4vh, 37px) / 0.88 var(--display);
+  font-variant-numeric: tabular-nums;
+}
+
+.my-rank b.is-long {
+  font-size: clamp(21px, 3.3vh, 28px);
+}
+
+.my-rank small {
+  grid-area: of;
+  align-self: start;
+  font-size: clamp(13px, 1.8vh, 15px);
+  line-height: 1;
+}
+
+.my-rank p {
+  grid-area: who;
+  margin: 0;
+  display: grid;
+  gap: 3px;
+}
+
+/* With no place yet there is nothing in front of the name. */
+.my-rank:not(.is-on) :is(b, small, em) {
+  display: none;
+}
+
+.my-rank:not(.is-on) p {
+  grid-column: 1 / -1;
+}
+
+.my-rank strong {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font: 800 clamp(18px, 2.8vh, 23px) / 1 var(--display);
+  white-space: nowrap;
+}
+
+.my-rank .icon {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  opacity: 0.8;
+}
+
+.is-nameless .my-rank .icon {
+  display: none;
+}
+
+.my-rank i {
+  font-size: clamp(15px, 2.1vh, 17px);
+  font-style: normal;
+  line-height: 1;
+}
+
+.my-rank em {
+  grid-area: worth;
+  font: 900 clamp(25px, 4vh, 34px) / 1 var(--display);
+  font-variant-numeric: tabular-nums;
+  color: var(--deep);
+}
+
+.ui .my-rank:active {
+  transform: translateY(3px);
+}
+
+.ranks .aside {
+  flex: none;
+  margin: calc(var(--gap) + 7px) 5px 0;
+  text-align: center;
+}
+
+.ranks .aside:empty {
+  display: none;
+}
+
+.ranks :is(.action, .ways) {
+  flex: none;
+}
+
+.ui .ranks .ways .quiet {
+  flex: 1 1 0;
+}
+
+/* ---- what is kept of them ---- */
+
+.ranks .my-data {
+  justify-content: center;
+}
+
+.ranks .deck[hidden] {
+  display: none;
+}
+
+.my-data .title {
+  font-size: clamp(42px, min(14vw, 8vh), 58px);
+}
+
+.called {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  justify-items: start;
+  gap: 3px;
+  margin: calc(var(--step) + 10px) 5px 0;
+  padding: 14px 18px 12px;
+}
+
+.called::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 10px;
+  transform: skewX(var(--lean));
+  background: linear-gradient(to right, #4a27c9, #3a1fae);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.2),
+    0 5px 0 #1f0c62;
+}
+
+.called span {
+  font-size: 17px;
+  line-height: 1;
+  color: var(--mist);
+}
+
+.called strong {
+  font: 900 clamp(28px, 8.4vw, 35px) / 1 var(--display);
+  color: var(--gold);
+}
+
+.ui .called .action {
+  justify-self: stretch;
+  min-height: 48px;
+  margin: 9px 0 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  font-size: 22px;
+}
+
+.ui .called .action::before {
+  background: linear-gradient(to bottom, #7443ff, var(--violet));
+}
+
+.called .icon {
+  width: 21px;
+  height: 21px;
+}
+
+.is-nameless .called {
+  display: none;
+}
+
+.ranks .kept {
+  margin: calc(var(--step) + 12px) 8px calc(var(--step) - 2px);
+  display: grid;
+  gap: clamp(8px, 1.5vh, 14px);
+}
+
+.kept li {
+  position: relative;
+  padding-left: 22px;
+  font-size: clamp(17px, 2.35vh, 20px);
+  line-height: 1.2;
+}
+
+.kept li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 0.42em;
+  width: 10px;
+  height: 7px;
+  border-radius: 2px;
+  transform: skewX(var(--lean));
+  background: linear-gradient(to bottom, var(--gold), var(--gold-2));
+}
+
+.ui .my-data .quiet {
+  min-width: 230px;
+  margin-top: 8px;
+}
+
+.ui .my-data .quiet.is-sure {
+  color: var(--white);
+}
+
+.ui .my-data .quiet.is-sure::before {
+  background: linear-gradient(to bottom, #ff3f92, #d9166c);
+  box-shadow: 0 4px 0 #7c0c44;
+}
+
+/* ---- on the page after a match ---- */
+
+/* The other side of the season's strip, in the colours of their own place on the tables. */
+.gained.is-over {
+  visibility: hidden;
+}
+
+.ui .placed {
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  padding: 0 14px 3px 50px;
+  border: 0;
+  background: none;
+  color: var(--white);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ui .placed[hidden] {
+  display: none;
+}
+
+.placed::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 8px;
+  transform: skewX(var(--lean));
+  background: linear-gradient(100deg, #cf1070, #ee2676 56%, #ff6a44 78%, var(--gold-2) 92%, var(--gold));
+  box-shadow:
+    inset 0 2px 0 rgba(255, 246, 208, 0.75),
+    0 4px 0 #7c0f58;
+}
+
+.placed img {
+  position: absolute;
+  left: 9px;
+  bottom: 3px;
+  width: auto;
+  height: 104%;
+  filter: drop-shadow(0 3px 3px rgba(4, 2, 12, 0.5));
+}
+
+.placed b {
+  font: 900 25px/0.9 var(--display);
+  font-variant-numeric: tabular-nums;
+}
+
+.placed span {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 17px;
+  line-height: 1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.placed b + span:nth-of-type(1) {
+  flex: none;
+}
+
+.placed span + b:not(:empty) {
+  margin-left: 6px;
+}
+
+.placed.is-long b {
+  font-size: 21px;
+}
+
+.placed.is-long span {
+  font-size: 15px;
+}
+
+/* That it was upwards is told by the arrow alone. */
+.placed.is-long.is-up i {
+  display: none;
+}
+
+.placed em {
+  flex: none;
+  margin-left: auto;
+  display: none;
+  align-items: center;
+  gap: 2px;
+  font: 900 21px/1 var(--display);
+  color: var(--deep);
+}
+
+.placed:is(.is-up, .is-first) em {
+  display: flex;
+}
+
+.placed .icon {
+  width: 19px;
+  height: 19px;
+}
+
+.placed.is-first .icon {
+  display: none;
+}
+
+.ui .placed:active {
+  transform: translateY(3px);
+}
+
+@media (max-height: 760px) {
+  .placed b {
+    font-size: 23px;
+  }
+}
+
+/* ---- the ways to them ---- */
+
+/* Three ways on from a page: the longest word sets their size. */
+.ui .season .ways .quiet {
+  flex: 1 1 0;
+  padding: 0 2px 4px;
+  font-size: clamp(16px, 4.7vw, 20px);
+}
+
+.ui .ways .quiet[hidden] {
+  display: none;
+}
+
+/* On a low page the way to the tables has the room of a rule that the line over it has said already. */
+@media (max-height: 720px) {
+  .aside.is-spare {
+    display: none;
+  }
+}
+
+.ui .to-ranks::before {
+  background: linear-gradient(100deg, #3a1fae 26%, #8a2bd0 70%, #d0247f);
+}
+
+/* ---- how it all comes in ---- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .gained.is-over {
+    animation: flip-off 0.17s ease-in backwards;
+  }
+
+  .placed {
+    animation: flip-on 0.44s cubic-bezier(0.2, 1.5, 0.4, 1) 0.17s backwards;
+  }
+
+  .placed em {
+    animation: rise 0.4s cubic-bezier(0.2, 1.7, 0.4, 1) 0.5s backwards;
+  }
+
+  .podium.is-in li div {
+    animation: step-up 0.42s cubic-bezier(0.16, 1.2, 0.3, 1) calc(var(--k) * 130ms) backwards;
+  }
+
+  .podium.is-in li img {
+    animation: cup-down 0.44s cubic-bezier(0.2, 1.4, 0.4, 1) calc(0.2s + var(--k) * 130ms) backwards;
+  }
+
+  .ranked.is-in li {
+    animation: from-left 0.34s cubic-bezier(0.16, 1.2, 0.3, 1) calc(0.3s + var(--k) * 45ms) backwards;
+  }
+
+  .is-waiting .podium li {
+    animation: waiting 0.8s ease-in-out calc(var(--k) * 160ms) infinite alternate;
+  }
+}
+
+@keyframes step-up {
+  from {
+    opacity: 0;
+    transform: translateY(70%);
+  }
+}
+
+@keyframes waiting {
+  to {
+    opacity: 0.45;
+  }
+}
+
+/* It is seen up to the moment in which it stands on its edge. */
+@keyframes flip-off {
+  from {
+    visibility: visible;
+    transform: none;
+  }
+
+  to {
+    visibility: visible;
+    transform: perspective(420px) rotateX(90deg);
+  }
+}
+
+@keyframes flip-on {
+  from {
+    transform: perspective(420px) rotateX(-90deg);
+  }
+}

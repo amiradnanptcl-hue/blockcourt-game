@@ -1,0 +1,333 @@
+/* The two goals of a match and the stars they are worth: as the match begins, while it waits, for a
+   moment in play, and on the page at its end. Builds on style.css and match.css. */
+
+.star-lights {
+  position: absolute;
+}
+
+/* ---- a star ---- */
+
+.star {
+  flex: none;
+  display: block;
+  width: 1em;
+  height: 1em;
+}
+
+.star svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.star path {
+  fill: rgba(18, 6, 58, 0.66);
+  stroke: #8f7ce0;
+  stroke-width: 1.9;
+  stroke-linejoin: round;
+}
+
+.is-won > .star path {
+  fill: url("#starLights");
+  stroke: var(--deep);
+  stroke-width: 4.4;
+  paint-order: stroke;
+}
+
+/* ---- a goal ---- */
+
+.aim {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font-size: 22px;
+  line-height: 1.1;
+}
+
+.aim .star {
+  font-size: 27px;
+}
+
+.aim b {
+  font-weight: 600;
+}
+
+.aim span {
+  margin-left: auto;
+  color: var(--mist);
+  font-variant-numeric: tabular-nums;
+}
+
+.aim span:empty {
+  display: none;
+}
+
+.aim.is-won b {
+  color: var(--gold);
+}
+
+/* As the match begins, and at half time, under what is said about it. The shorter the screen, the nearer to its foot. */
+.ui {
+  --aims-foot: clamp(16px, 22vh - 110px, 58px);
+}
+
+.mhud .aims {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--safe-bottom) + var(--aims-foot));
+  width: min(326px, calc(100% - 44px));
+  margin-left: calc(min(326px, 100% - 44px) / -2);
+  padding: 30px 24px 17px 30px;
+  box-sizing: border-box;
+  isolation: isolate;
+  display: grid;
+  gap: 10px;
+  opacity: 0;
+  transition: opacity 0.22s;
+}
+
+.mhud .aims[hidden] {
+  display: none;
+}
+
+.mhud .aims::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 11px;
+  transform: skewX(var(--lean));
+  background: rgba(18, 6, 58, 0.92);
+  box-shadow:
+    inset 6px 0 0 var(--gold-2),
+    0 5px 0 rgba(10, 3, 34, 0.7);
+}
+
+.mhud .aims > .lit {
+  position: absolute;
+  top: -19px;
+  left: 26px;
+  font: 900 38px/1 var(--display);
+  transform: skewX(var(--lean));
+}
+
+.ui.is-playing.is-opening .mhud .aims {
+  opacity: 1;
+}
+
+/* In play it is one line at the foot of the screen, where a hint would be. */
+.aim-note {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--safe-bottom) + 16px);
+  padding: 9px 20px 10px 15px;
+  isolation: isolate;
+  opacity: 0;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.aim-note::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 10px;
+  transform: skewX(var(--lean));
+  background: linear-gradient(to bottom, #4a27c9, var(--violet-2));
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.26),
+    0 5px 0 #1f0c62,
+    0 10px 18px rgba(4, 2, 12, 0.4);
+}
+
+.aim-note:has(.is-won)::before {
+  background: linear-gradient(to bottom, #6b2bff, #4415b8);
+  box-shadow:
+    inset 0 0 0 2px var(--gold),
+    0 5px 0 #2c10a0,
+    0 0 26px rgba(255, 190, 40, 0.5);
+}
+
+.aim-note.is-on {
+  opacity: 1;
+}
+
+.aim-note .aim {
+  gap: 9px;
+  font-size: min(22px, 5.7vw);
+}
+
+.aim-note .star {
+  font-size: 30px;
+}
+
+.aim-note span {
+  margin-left: 3px;
+}
+
+.ui.is-noted .mhint,
+.ui:is(.is-opening, .is-star, .is-replay) .aim-note {
+  opacity: 0;
+}
+
+/* ---- while the match waits ---- */
+
+.paused .aims {
+  margin: 13px 8px 2px;
+  display: grid;
+  gap: 9px;
+}
+
+.paused .aims[hidden] {
+  display: none;
+}
+
+/* ---- at the end of it ---- */
+
+.earned {
+  margin: 15px 4px 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0 8px;
+  justify-items: center;
+  text-align: center;
+}
+
+.earned[hidden] {
+  display: none;
+}
+
+.merit {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 5px;
+}
+
+.merit .star {
+  font-size: 46px;
+}
+
+.merit b {
+  font-weight: 600;
+  font-size: 18px;
+  line-height: 1.05;
+  color: var(--mist);
+  text-wrap: balance;
+}
+
+.merit.is-won b {
+  color: var(--white);
+}
+
+.earned p {
+  grid-column: 1 / -1;
+  margin: 9px 0 0;
+  font-size: 18px;
+  line-height: 1.15;
+  color: var(--gold);
+}
+
+/* What was counted gives them its room: the first of it is kept, and more where there is more room. */
+.has-stars .stats tr:nth-child(n + 5) {
+  display: none;
+}
+
+@media (max-height: 760px) {
+  .has-stars .stats tr:nth-child(n + 4) {
+    display: none;
+  }
+
+  .earned {
+    margin-top: 10px;
+  }
+
+  .merit .star {
+    font-size: 36px;
+  }
+
+  .merit b {
+    font-size: 16px;
+  }
+
+  .earned p {
+    margin-top: 6px;
+    font-size: 17px;
+  }
+}
+
+@media (max-height: 620px) {
+  .has-stars .stats {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ui.is-playing.is-opening .mhud .aims {
+    animation: rise 0.4s cubic-bezier(0.16, 1.2, 0.3, 1) 0.25s backwards;
+  }
+
+  .aim-note.is-on {
+    animation: aim-note 2.3s linear both;
+  }
+
+  .aim-note.is-on .is-won .star {
+    animation: star-land 0.62s cubic-bezier(0.2, 1.5, 0.4, 1) backwards;
+  }
+
+  .earned {
+    animation: rise 0.4s cubic-bezier(0.16, 1.1, 0.3, 1) 0.4s backwards;
+  }
+
+  .merit.is-won .star {
+    animation: star-land 0.62s cubic-bezier(0.2, 1.5, 0.4, 1) 0.68s backwards;
+  }
+
+  .merit.is-won ~ .merit.is-won .star {
+    animation-delay: 0.89s;
+  }
+
+  .merit.is-won ~ .merit.is-won ~ .merit.is-won .star {
+    animation-delay: 1.1s;
+  }
+
+  .earned p {
+    animation: rise 0.36s cubic-bezier(0.16, 1.2, 0.3, 1) 1.2s backwards;
+  }
+}
+
+@keyframes star-land {
+  from {
+    opacity: 0;
+    transform: scale(3.1) rotate(-70deg);
+  }
+
+  45% {
+    opacity: 1;
+  }
+}
+
+@keyframes aim-note {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 26px);
+  }
+
+  9% {
+    opacity: 1;
+    transform: translate(-50%, -3px);
+  }
+
+  13%,
+  90% {
+    opacity: 1;
+    transform: translateX(-50%);
+  }
+
+  to {
+    opacity: 0;
+    transform: translate(-50%, 14px);
+  }
+}

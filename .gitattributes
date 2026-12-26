@@ -1,0 +1,9 @@
+* text=auto eol=lf
+
+# Written by scripts, and not by hand: GitHub folds them up when it shows a change, and leaves them out of its count of languages.
+src/audio/takes.ts linguist-generated
+src/cup/pool.ts linguist-generated
+src/render/crowdTable.ts linguist-generated
+src/render/nameParts.ts linguist-generated
+src/render/walkersTable.ts linguist-generated
+src/ui/storyShot.ts linguist-generated

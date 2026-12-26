@@ -1,0 +1,550 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <!-- Search engines stay away until the launch. They are asked by name, so that no chat app takes it as meant for itself. -->
+    <meta name="googlebot" content="noindex, nofollow" />
+    <meta name="bingbot" content="noindex, nofollow" />
+    <meta name="yandex" content="noindex, nofollow" />
+    <meta name="baiduspider" content="noindex, nofollow" />
+    <meta name="theme-color" content="#12063a" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="format-detection" content="telephone=no" />
+    <title>BlockCourt</title>
+    <meta
+      name="description"
+      content="Dunk, block and shoot in a packed arena, on the beach or on the street. Free, in your browser, with nothing to install"
+    />
+    <!-- What a chat shows for a link to the game. It wants whole addresses, near the top. tools/art/share.py makes the picture.
+         The address to share is /slam (vercel.json): chats keep what they once saw, so a new picture gets a new address. The old ones lead here too. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="BlockCourt" />
+    <meta property="og:locale" content="en_GB" />
+    <meta property="og:url" content="https://blockcourt.vercel.app/slam" />
+    <meta property="og:title" content="BlockCourt: 3D Basketball on Your Phone" />
+    <meta
+      property="og:description"
+      content="Dunk, block and shoot in a packed arena, on the beach or on the street. Free, in your browser, with nothing to install"
+    />
+    <meta property="og:image" content="https://blockcourt.vercel.app/brand/share.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="ATOSHI Presents BlockCourt: a roaring player in an ATOSHI shirt smashes the ball through the name of the game while a defender reaches for it, in a packed arena" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="BlockCourt: 3D Basketball on Your Phone" />
+    <meta
+      name="twitter:description"
+      content="Dunk, block and shoot in a packed arena, on the beach or on the street. Free, in your browser, with nothing to install"
+    />
+    <meta name="twitter:image" content="https://blockcourt.vercel.app/brand/share.jpg" />
+    <meta name="twitter:image:alt" content="ATOSHI Presents BlockCourt: a roaring player in an ATOSHI shirt smashes the ball through the name of the game while a defender reaches for it, in a packed arena" />
+    <script id="start">
+      // The game's own code may not come: the line drops, or a new version goes up between this page and its code. Then the
+      // page is loaded again, once by itself and after that with a button. Never without a line: a phone would be left with
+      // its browser's own error page. This is here, before anything that can fail, because nothing else may ever run.
+      (() => {
+        /** How long it may take before something is said, how long between two tries, and how long one is waited for, in milliseconds. */
+        const SLOW = 20000;
+        const AGAIN = 3000;
+        const ANSWER = 8000;
+        let lost = false;
+        let timer = 0;
+        const splash = () => document.getElementById("splash");
+        const tell = () => {
+          const late = splash()?.querySelector(".late");
+          if (!late?.hidden) return;
+          late.querySelector("button").onclick = () => load(true);
+          late.hidden = false;
+        };
+        const load = async (may) => {
+          clearTimeout(timer);
+          const here = await fetch(location.href, { cache: "no-store", signal: AbortSignal.timeout?.(ANSWER) }).then((r) => r.ok, () => false);
+          if (here && may) return location.reload();
+          tell();
+          clearTimeout(timer);
+          if (!here) timer = setTimeout(load, AGAIN, true);
+        };
+        const gone = () => {
+          if (lost) return;
+          lost = true;
+          load(performance.getEntriesByType("navigation")[0]?.type === "navigate");
+        };
+        addEventListener("blockcourt:lost", gone);
+        addEventListener("error", (e) => e.target.tagName === "SCRIPT" && gone(), true);
+        // The bar begins to fill when the code is here (src/ui/splash.ts).
+        setTimeout(() => splash()?.style.getPropertyValue("--full") === "" && tell(), SLOW);
+      })();
+    </script>
+    <link rel="icon" type="image/svg+xml" href="/brand/atoshi.svg" />
+    <link rel="apple-touch-icon" href="/brand/icon-180.png" />
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/bigshoulders.woff2" crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/barlowcondensed.woff2" crossorigin />
+    <style>
+      /* The two faces of the game. The words under the ball are the first thing set in one of them. */
+      @font-face {
+        font-family: "Big Shoulders";
+        src: url("/fonts/bigshoulders.woff2") format("woff2");
+        font-weight: 600 900;
+        font-display: block;
+      }
+      @font-face {
+        font-family: "Barlow Condensed";
+        src: url("/fonts/barlowcondensed.woff2") format("woff2");
+        font-weight: 600;
+        font-display: block;
+      }
+      /* The loading screen has to be here before anything else is. A ball bounces on the bar while the bar
+         fills. Everything that moves does so by `transform` and `opacity` alone, so it goes on moving while
+         the page is busy putting the game together. The ball is a sheet of thirty frames, half a turn, six to
+         a row (tools/art/ball.py): the sheet slides along a row and then down to the next. Until the sheet
+         has come the ball is a still picture of its first frame, and until that has come it is the same
+         picture very small, which is in this file. src/ui/splash.ts fills the bar and takes it all away. */
+      html {
+        background: #12063a;
+      }
+      #splash {
+        --full: 0.08;
+        --beat: 1s;
+        --ball: min(56vw, 32vh, 250px);
+        --floor: 60vh;
+        position: fixed;
+        inset: 0;
+        z-index: 20;
+        overflow: hidden;
+        contain: strict;
+      }
+      #splash > * {
+        position: absolute;
+        left: 50%;
+      }
+      #splash .wall {
+        inset: 0;
+        background: radial-gradient(circle at 50% 44vh, rgba(116, 58, 255, 0.5), rgba(90, 33, 255, 0.2) 32vh, transparent 58vh), #12063a;
+      }
+      /* The slab that crosses the page as it does between a match and its replays. It is lit where the ball is. */
+      #splash .wall::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          104deg,
+          transparent calc(50% - 151px),
+          #ffe04a 0 calc(50% - 146px),
+          transparent 0 calc(50% - 138px),
+          #ff2a86 0 calc(50% - 124px),
+          #3a17b4 0 calc(50% + 124px),
+          #ff2a86 0 calc(50% + 138px),
+          transparent 0 calc(50% + 146px),
+          #ffe04a 0 calc(50% + 151px),
+          transparent 0
+        );
+        -webkit-mask-image: linear-gradient(transparent 4%, #000 34%, #000 58%, transparent 92%);
+        mask-image: linear-gradient(transparent 4%, #000 34%, #000 58%, transparent 92%);
+      }
+      #splash .near {
+        top: var(--floor);
+        width: var(--ball);
+        height: var(--ball);
+        margin: calc(var(--ball) * -0.985) 0 0 calc(var(--ball) * -0.5);
+        transform-origin: 50% 36%;
+      }
+      #splash .hop,
+      #splash .give,
+      #splash .turn,
+      #splash .turn div {
+        width: 100%;
+        height: 100%;
+      }
+      #splash .hop {
+        animation: hop var(--beat) infinite;
+      }
+      #splash .give {
+        position: relative;
+        transform-origin: 50% 100%;
+        animation: give var(--beat) infinite;
+      }
+      #splash .rest {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        background: url("data:image/webp;base64,UklGRj4FAABXRUJQVlA4WAoAAAAQAAAAPwAAPwAAQUxQSDkBAAARb6C4bSQ1tfDnY4yIAFkZ9bO1r94At9a2NciHu0PlVjkLeK8DWOtQ2whWUbs7pUPvrt80Sf58T2CAiP47cBtJkVwLx3xd+wYJS06OkLQvnt7e7g5WWTVuaiBDcSY93+rIfoFB9486c5EQqvVbQ7IfHyL7U0MzG+O2ooZUuy/7tbiLd3lVU3pdezUmIejFqiOg7NfqLtbvWM0p9Pu0m/X/HhQkznNEpHrePOTO2T/EhYh0K0q8yJIqvOKZqRP5YEZFvpl9KVOY2FYqfoBKXKBSsFQs7Zgquvn3jvBNlv76gVIm8PeKfxexZdAd/13i3/UM/19E8L+SbiZBJPsX/a9j6FzoxXMljc8lPNf4XIxqrsqrVZOjk6x7V7u92dTiXokVV05MvYR7jfci7lXcy7DXJ+OiPC7AxxUCAFZQOCDeAwAAsBIAnQEqQABAAD7RWKJLqCUjIbAWDAEAGglsALElQVQ+Jf4DzIrI1qYpthn1Tbc7zEeet6Ff9D6QHUdbyZ/dDdl0qbPx8DgwmsYrBwtyfzse6UvvyXDghrtSXjVtCN3wvmKz2zSH+VYmtL68hnBmuEXsm8rqQbOX74bILn9kN/k61GD2XGgW8ag/zMlqR1JSmh0DC8sithBOjm8nhQAA/v0CTaHvV0VszYAf7S5ZgO2q/1xk065bF+92etDoJ18IWlq9PFN0kTPhfYWrXiWWE57JdPHr2UfmpXmjBlS+CsDA9xvvPSSz8n6mkVjcJNoz5XLSieMJsTqi7XP3mSugU8ciBghMTFlWL/p30EnVcrWl28REXO1DwYu3R5I2nCuz1aSqlu51ezjAhn/Mw15bBZJgZlgSPP/MJWKW9Yzqn/Gf7RpPz63iyGHWQIgjcCtZ0aRccD2Eff/Isj+8N7ZdR+eQiocrxw5//aTd2t87ehYK6tPvXfzN9s7/0pIso415c3p/Inct2kxJDVqB9/CrxDuifd7caTXQM5Drv6aPX2fjWVfPj2V3j4bvxFOgE7j1+evvVZ3lNuo9vkOrwXUa43VMa+9uzKjWm4TxQv2bjgfjpnMSeHBnKMt60I9WfMNi9QvQOYSRfuYJvfB09Py+fuR0avLGOzoN1uInfb9caGHsoHyDcgj09unDDM7Cmsjgc8pbkPIpveT0rXHu76EJ2crKdUF7km1SLi0Z+PNPJFkFK4m4pNXyEeT6ouzI0ZLZE21wfjAvQgnwzxJHGxDKx6e8LUznsHtFALJnmUM9NWuaabyhiNGFRIxuiZAmHcxD3ft27gWoGzWJ/itwuH7v8QCp7ldgruuZNlj53F/5nDH8ERu/379lFBhmMm86OFnmTp/TLgeSm/pndDkjpMVfI3BBrGgsEnyRvhJDISfg66m7p9IUYyWtZCraZMSXlZDNrzcMNQ0q9ewaBKtbDD/YnFJn4NEYJoxc3Af8B2SdVOVZmCkapfpuCtvdFOfbYG0Qe8Jakoi9ZyIObVENKrFnjgtxPGhL3HulsuI+l1dsprMfxsdMgbPawRWkS0a8oHPxn6995T4wdP4zV8h0z5IoaL75JsN2XWDqIsGG9csuAurZSv8lhUcGa2FH7EeLlf89m+6uQZBKy7InKqObEBLdl2q0mJYXt8t0vMXpYCO6KADOYF0dkizooW3jDDCZ4ppwBHPAVosTEr01oqt5Tsdpf4sHMqI6uxGQdxSQLTqL1GTcop0r/LTe3aFZefoYKoVqjFuGBKkdRgBObNKL62UybKU/0Vexv5uYAqsmwAAA") 50% / 100% 100% no-repeat;
+      }
+      #splash .turn {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+        opacity: 0;
+      }
+      #splash .turn.is-in {
+        opacity: 1;
+      }
+      #splash .rest:has(+ .is-in) {
+        visibility: hidden;
+      }
+      #splash .turn div {
+        animation: down var(--beat) steps(5) infinite;
+      }
+      #splash .turn img {
+        display: block;
+        width: 600%;
+        height: 500%;
+        animation: along calc(var(--beat) / 5) steps(6) infinite;
+      }
+      /* What the ball throws on the floor: a glow that tightens as it comes down, and a ring as it lands. */
+      #splash .glow {
+        top: var(--floor);
+        width: calc(var(--ball) * 1.5);
+        height: calc(var(--ball) * 0.42);
+        margin: calc(var(--ball) * -0.16) 0 0 calc(var(--ball) * -0.75);
+        background: radial-gradient(closest-side, rgba(255, 176, 46, 0.95), rgba(255, 42, 134, 0.6) 38%, transparent);
+        animation: glow var(--beat) infinite;
+      }
+      #splash .ring {
+        top: var(--floor);
+        box-sizing: border-box;
+        width: calc(var(--ball) * 1.2);
+        height: calc(var(--ball) * 0.3);
+        margin: calc(var(--ball) * -0.13) 0 0 calc(var(--ball) * -0.6);
+        border: 3px solid #ffe04a;
+        border-radius: 50%;
+        opacity: 0;
+        animation: ring var(--beat) infinite;
+      }
+      #splash .bar {
+        top: var(--floor);
+        width: min(72vw, 330px);
+        height: 18px;
+        margin-left: calc(min(72vw, 330px) * -0.5);
+        animation: take var(--beat) infinite;
+      }
+      #splash .bar i {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+        border-radius: 6px;
+        transform: skewX(-24deg);
+        background: #0b0326;
+        box-shadow:
+          inset 0 0 0 2px #7a4dff,
+          0 6px 0 #1f0c62,
+          0 16px 26px rgba(4, 2, 12, 0.6);
+      }
+      #splash .bar i::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        background: linear-gradient(90deg, #ff2a86, #ff7a2e 45%, #ffe04a);
+        box-shadow: inset 0 3px 0 rgba(255, 246, 208, 0.75);
+        transform-origin: 0 50%;
+        transform: scaleX(var(--full));
+        transition: transform 0.5s ease-out;
+      }
+      /* The game is here, and most browsers let nothing be heard before the first touch. So the bar grows into a button. */
+      #splash .go {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        padding: 0 0 2px;
+        border: 0;
+        background: none;
+        font: 900 33px/1 "Big Shoulders", Impact, system-ui, sans-serif;
+        color: #12063a;
+        white-space: nowrap;
+        cursor: pointer;
+        opacity: 0;
+        visibility: hidden;
+        -webkit-tap-highlight-color: transparent;
+      }
+      #splash .go:focus-visible {
+        outline: 3px solid #fff;
+        outline-offset: 5px;
+        border-radius: 10px;
+      }
+      #splash.is-ready {
+        cursor: pointer;
+      }
+      #splash.is-ready .bar {
+        height: 64px;
+        transition: height 0.26s cubic-bezier(0.2, 1.5, 0.4, 1);
+      }
+      #splash.is-ready .bar i {
+        border-radius: 11px;
+        transform: skewX(-10deg);
+        box-shadow:
+          0 6px 0 #c8470a,
+          0 16px 26px rgba(4, 2, 12, 0.6);
+        transition: transform 0.26s ease-out;
+      }
+      #splash.is-ready .bar i::before {
+        background: linear-gradient(#ffe04a, #ffa31c);
+        box-shadow: inset 0 2px 0 #fff6d0;
+        transition: none;
+      }
+      #splash.is-ready .go {
+        opacity: 1;
+        visibility: visible;
+        transition: opacity 0.16s ease-out 0.12s;
+        animation: ask calc(var(--beat) * 1) infinite;
+      }
+      #splash.is-ready p {
+        top: calc(var(--floor) + 98px);
+      }
+      #splash p {
+        top: calc(var(--floor) + 58px);
+        width: 200px;
+        margin: 0 0 0 -106px;
+        text-align: center;
+        text-wrap: balance;
+        font: 600 20px/1.2 "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
+        color: #cfc6ff;
+      }
+      /* The game is not coming: what may be wrong, and a button to ask again. It goes when the bar begins to fill. */
+      #splash .late {
+        top: calc(var(--floor) + 52px);
+        width: 260px;
+        margin-left: -130px;
+        text-align: center;
+        text-wrap: balance;
+        font: 600 20px/1.2 "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
+        color: #fff;
+      }
+      #splash .late:not([hidden]) ~ p,
+      #splash[style] .late {
+        display: none;
+      }
+      #splash .late button {
+        position: relative;
+        isolation: isolate;
+        display: block;
+        min-height: 56px;
+        margin: 14px auto 0;
+        padding: 0 34px 3px;
+        border: 0;
+        background: none;
+        font: 900 28px/1 "Big Shoulders", Impact, system-ui, sans-serif;
+        color: #12063a;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+      }
+      #splash .late button::before {
+        content: "";
+        position: absolute;
+        inset: 0 6px;
+        z-index: -1;
+        border-radius: 10px;
+        transform: skewX(-10deg);
+        background: linear-gradient(#ffe04a, #ffa31c);
+        box-shadow:
+          inset 0 2px 0 #fff6d0,
+          0 6px 0 #c8470a,
+          0 12px 20px rgba(4, 2, 12, 0.5);
+      }
+      #splash .late button:active {
+        transform: translateY(5px);
+      }
+      #splash .late button:focus-visible {
+        outline: 3px solid #fff;
+        outline-offset: 3px;
+      }
+      /* Done: the ball comes straight at whoever is watching, and the game is behind it. */
+      /* Until the ball covers the picture it catches what the touch that opened the game goes on to press. */
+      #splash.is-past {
+        pointer-events: none;
+      }
+      #splash.is-leaving .near {
+        animation: near 0.5s cubic-bezier(0.55, 0.02, 0.9, 0.5) forwards;
+      }
+      #splash.is-leaving :is(.wall, .bar, .glow, .ring, p) {
+        opacity: 0;
+        transition: opacity 0.2s ease-out;
+      }
+      #splash.is-leaving .wall {
+        transition: opacity 0.3s ease-in 0.14s;
+      }
+      #splash.is-leaving :is(.bar, .glow, .ring) {
+        animation: none;
+      }
+      @keyframes hop {
+        0%,
+        100% {
+          transform: translateY(-52%);
+          animation-timing-function: cubic-bezier(0.33, 0, 0.67, 0.33);
+        }
+        46% {
+          transform: none;
+        }
+        54% {
+          transform: none;
+          animation-timing-function: cubic-bezier(0.33, 0.67, 0.67, 1);
+        }
+      }
+      @keyframes give {
+        0%,
+        45%,
+        57%,
+        100% {
+          transform: none;
+        }
+        50% {
+          transform: scale(1.04, 0.935);
+        }
+      }
+      @keyframes along {
+        to {
+          transform: translateX(-100%);
+        }
+      }
+      @keyframes down {
+        to {
+          transform: translateY(-500%);
+        }
+      }
+      @keyframes glow {
+        0%,
+        100% {
+          opacity: 0.28;
+          transform: scale(0.72);
+        }
+        50% {
+          opacity: 1;
+          transform: none;
+        }
+      }
+      @keyframes ring {
+        0%,
+        47% {
+          opacity: 0;
+          transform: scale(0.5);
+        }
+        48% {
+          opacity: 0.95;
+          transform: scale(0.62);
+        }
+        88%,
+        100% {
+          opacity: 0;
+          transform: scale(1.5);
+        }
+      }
+      @keyframes take {
+        0%,
+        46%,
+        72%,
+        100% {
+          transform: none;
+        }
+        51% {
+          transform: translateY(5px);
+        }
+        62% {
+          transform: translateY(-2px);
+        }
+      }
+      /* The words give with the slab as the ball comes down on it. */
+      @keyframes ask {
+        0%,
+        46%,
+        72%,
+        100% {
+          scale: 1;
+        }
+        51% {
+          scale: 1.05 0.93;
+        }
+        62% {
+          scale: 0.99 1.03;
+        }
+      }
+      @keyframes near {
+        70% {
+          opacity: 1;
+        }
+        to {
+          opacity: 0;
+          transform: scale(9);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #splash * {
+          animation: none !important;
+        }
+        #splash .turn {
+          display: none;
+        }
+        #splash .rest {
+          visibility: visible !important;
+        }
+        #splash.is-leaving .near {
+          opacity: 0;
+          transition: opacity 0.3s ease-out;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+    <div id="splash">
+      <div class="wall" role="img" aria-label="Loading"></div>
+      <div class="glow"></div>
+      <div class="ring"></div>
+      <div class="bar"><i></i><button class="go" type="button">Tap to Start</button></div>
+      <div class="near">
+        <div class="hop">
+          <div class="give">
+            <img class="rest" src="/brand/ball.webp" alt="" fetchpriority="high" />
+            <div class="turn">
+              <div><img src="/brand/spin.webp" alt="" /></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="late" role="alert" hidden>
+        The game has not come through yet. Check your connection.
+        <button type="button">Try Again</button>
+      </div>
+      <p></p>
+    </div>
+    <script>
+      // A tag may hold no code of its own: a browser would not run it (tools/policy.mjs). It may be that a picture is here already.
+      (function (seen) {
+        const rest = document.querySelector("#splash .rest");
+        const turn = document.querySelector("#splash .turn");
+        seen(rest, function (here) {
+          // Until then a small ball shows under it. For a picture that is lost the browser would draw a box: it gets an empty one, and the small ball stays.
+          if (here) rest.style.background = "none";
+          else rest.src = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+        });
+        seen(turn.querySelector("img"), (here) => here && turn.classList.add("is-in"));
+      })(function (picture, then) {
+        const told = () => {
+          picture.onload = picture.onerror = null;
+          then(picture.naturalWidth > 0);
+        };
+        if (picture.complete) told();
+        else picture.onload = picture.onerror = told;
+      });
+      // On a computer nobody taps.
+      if (matchMedia("(hover: hover) and (pointer: fine)").matches) document.querySelector("#splash .go").textContent = "Click to Start";
+      // One thing worth knowing while it loads.
+      (function (tips) {
+        document.querySelector("#splash p").textContent = tips[Math.floor(Math.random() * tips.length)];
+      })([
+        "Let go at the top of the jump for a perfect shot",
+        "Run at the basket to lay it up or dunk it",
+        "Covered? Pass to whoever is open",
+        "Stay between your player and the basket",
+        "Steal the ball as their dribble hits the floor",
+      ]);
+    </script>
+    <div id="rotate">Turn your phone upright to play</div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

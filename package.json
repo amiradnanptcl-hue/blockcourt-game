@@ -1,0 +1,67 @@
+{
+  "name": "blockcourt",
+  "version": "0.9.1",
+  "description": "Five a side 3D basketball for two thumbs, in the browser: online or against the computer.",
+  "homepage": "https://blockcourt.vercel.app",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/amiradnanptcl-hue/blockcourt-game.git"
+  },
+  "license": "AGPL-3.0-only",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build && node tools/check-size.mjs",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "server:build": "vite build --ssr server/main.ts --outDir dist-server --emptyOutDir",
+    "server": "npm run server:build && node dist-server/main.js",
+    "home": "node tools/home.mjs",
+    "cloud:setup": "npm ci --prefix server/cloud",
+    "cloud": "npm run dev --prefix server/cloud",
+    "cloud:login": "npm run login --prefix server/cloud",
+    "cloud:deploy": "npm run deploy --prefix server/cloud",
+    "cloud:logs": "npm run logs --prefix server/cloud",
+    "cloud:check": "node tools/cloud-check.mjs",
+    "season": "npm run season:dev --prefix server/cloud",
+    "season:deploy": "npm run season:deploy --prefix server/cloud",
+    "season:logs": "npm run season:logs --prefix server/cloud",
+    "art:setup": "node tools/art/blender.mjs setup.py",
+    "art:athlete": "node tools/art/athlete.mjs",
+    "art:motion": "node tools/art/finishes.mjs && node tools/art/blender.mjs motion.py && node tools/art/blender.mjs export.py && node tools/art/heads.mjs join",
+    "art:heads": "node tools/art/heads.mjs",
+    "art:teams": "python tools/art/crests.py && python tools/art/team_marks.py",
+    "art:street": "python tools/art/street_sheet.py --look && python tools/art/street_paint.py --look && node tools/art/blender.mjs street_set.py && python tools/art/street_light.py --look",
+    "art:arena": "python tools/art/arena_paint.py --look",
+    "art:beach": "python tools/art/beach_paint.py --look && python tools/art/beach_sheet.py --look && node tools/art/blender.mjs beach_set.py && python tools/art/beach_light.py --look",
+    "art:title": "python tools/art/title.py",
+    "art:ball": "python tools/art/ball.py",
+    "art:cup": "python tools/art/cup.py",
+    "art:rivals": "python tools/art/rivals.py",
+    "art:cards": "python tools/art/cards.py",
+    "art:looks": "python tools/art/looks.py",
+    "art:season": "python tools/art/season.py",
+    "art:story": "python tools/art/story.py",
+    "art:badges": "python tools/art/badges.py && python tools/art/cup.py --weekly",
+    "art:postcards": "python tools/art/postcards.py",
+    "art:share": "python tools/art/share.py",
+    "art:hand": "node tools/art/blender.mjs hand.py && python tools/art/hand_picture.py",
+    "art:crowd": "python tools/art/crowd_sheet.py --look && python tools/art/walkers_sheet.py --look",
+    "art:sound": "python -I tools/sound/build.py",
+    "art:render": "node tools/art/blender.mjs look.py -- athlete_final.blend athlete 0,0,1.0 6.4 --rise 0.08 --hide Athlete_LOD1,Athlete_LOD2 && node tools/art/blender.mjs motion.py -- --strips"
+  },
+  "dependencies": {
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "@types/three": "^0.188.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  }
+}

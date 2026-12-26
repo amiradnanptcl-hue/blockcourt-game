@@ -1,0 +1,20 @@
+name: An Idea
+description: Something the game could do better
+labels: [enhancement]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What should be different?
+    validations: { required: true }
+  - type: textarea
+    id: why
+    attributes:
+      label: What would it do for whoever plays?
+      description: When in a match, a day or a season would they notice it?
+    validations: { required: true }
+  - type: textarea
+    id: seen
+    attributes:
+      label: Have you seen it somewhere?
+      description: As inspiration only. No names, logos, kits or players of real clubs, leagues or other games come into this one.

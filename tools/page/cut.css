@@ -1,0 +1,354 @@
+/* What is laid over the film of the front page: its titles, its phones, the eight teams and the end card. The colours, the
+   lettering and the lean are the game's own (src/style.css). Everything that moves is moved by cut.js, picture by picture. */
+@font-face {
+  font-family: "Big Shoulders";
+  src: url("/fonts/bigshoulders.woff2") format("woff2");
+  font-weight: 600 900;
+}
+@font-face {
+  font-family: "Barlow Condensed";
+  src: url("/fonts/barlowcondensed.woff2") format("woff2");
+  font-weight: 600;
+}
+
+#film,
+#film * {
+  box-sizing: border-box;
+}
+
+#film {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  background: #000;
+  color: #fff;
+}
+
+#film .full {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+#film [hidden] {
+  display: none;
+}
+
+/* A little dark at the foot, where the titles stand, and in the corners. */
+.shade {
+  background:
+    linear-gradient(to top, rgba(10, 3, 34, 0.62), rgba(10, 3, 34, 0) 34%),
+    radial-gradient(120% 120% at 50% 46%, rgba(0, 0, 0, 0) 62%, rgba(6, 1, 20, 0.5));
+}
+
+/* ---- the name of a move, and what the thumb does for it ---- */
+.say {
+  position: absolute;
+  left: 112px;
+  bottom: 98px;
+}
+
+.say b {
+  display: block;
+  font: 900 172px/1 var(--display);
+  white-space: nowrap;
+  transform-origin: 0 100%;
+}
+
+.say b em {
+  padding: 0 0.12em 0.04em 0;
+}
+
+.say b {
+  filter: drop-shadow(0 9px 0 rgba(18, 6, 58, 0.9));
+}
+
+.say .lit::before {
+  -webkit-text-stroke-width: 0.15em;
+}
+
+.say p {
+  position: relative;
+  isolation: isolate;
+  display: inline-block;
+  margin: 16px 0 0 14px;
+  padding: 11px 30px 14px 26px;
+  font: 600 45px/1 "Barlow Condensed", sans-serif;
+  color: #fff;
+  white-space: nowrap;
+}
+
+.say p::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 12px;
+  background: linear-gradient(to bottom, #4a24d6, #2f1496);
+  box-shadow:
+    inset 7px 0 0 var(--gold),
+    0 7px 0 var(--deep);
+  transform: skewX(var(--lean));
+}
+
+/* ---- who shows it ---- */
+.by {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: flex;
+  align-items: center;
+  gap: 34px;
+}
+
+.by img {
+  width: 196px;
+  height: 196px;
+  border-radius: 46px;
+}
+
+.by b {
+  display: block;
+  font: 900 156px/0.9 var(--display);
+}
+
+.by span {
+  display: block;
+  margin-top: 6px;
+  font: 600 74px/1 "Barlow Condensed", sans-serif;
+  color: var(--gold);
+}
+
+/* ---- the ground of the game's own pages ---- */
+.ground {
+  background: radial-gradient(90% 120% at 50% 40%, #5a2be0, #3a17a8 46%, #1a0a55 100%);
+}
+
+.ground::before {
+  content: "";
+  position: absolute;
+  inset: -200px;
+  background: radial-gradient(circle, rgba(170, 140, 255, 0.34) 0 2.4px, rgba(170, 140, 255, 0) 3.4px) 0 0 / 27px 27px;
+  -webkit-mask: linear-gradient(200deg, #000, rgba(0, 0, 0, 0) 62%);
+  mask: linear-gradient(200deg, #000, rgba(0, 0, 0, 0) 62%);
+}
+
+.beam {
+  position: absolute;
+  top: -10%;
+  height: 120%;
+  transform: skewX(-10deg);
+}
+
+/* ---- a phone ---- */
+.phone {
+  position: absolute;
+  width: 434px;
+  height: 920px;
+  padding: 11px;
+  border-radius: 62px;
+  background: linear-gradient(150deg, #3c3454, #0b0618 26%, #0b0618 72%, #2a2342);
+  box-shadow:
+    inset 0 0 0 2.5px #7a6ab8,
+    inset 0 0 0 7px #05020c,
+    0 44px 70px rgba(6, 0, 34, 0.62);
+}
+
+.phone canvas,
+.phone img {
+  display: block;
+  width: 412px;
+  height: 898px;
+  border-radius: 51px;
+  object-fit: cover;
+}
+
+/* A page of the game, larger than the picture is high. */
+.phone.is-page {
+  z-index: 2;
+  left: 958px;
+  top: 58px;
+  width: 520px;
+  height: 1103px;
+  padding: 13px;
+  border-radius: 74px;
+}
+
+.phone.is-page img {
+  width: 494px;
+  height: 1077px;
+  border-radius: 62px;
+}
+
+.phone.is-page.is-second {
+  z-index: 1;
+  left: 1418px;
+  top: 150px;
+  width: 424px;
+  height: 900px;
+  padding: 11px;
+  border-radius: 61px;
+}
+
+.phone.is-page.is-second img {
+  width: 402px;
+  height: 878px;
+  border-radius: 50px;
+}
+
+.say.is-tall {
+  left: 96px;
+  bottom: 250px;
+}
+
+.say.is-tall b {
+  font-size: 158px;
+  line-height: 0.96;
+}
+
+#modes .say {
+  left: 110px;
+  bottom: 380px;
+}
+
+#modes .say b {
+  font-size: 138px;
+}
+
+#modes .say p {
+  font-size: 54px;
+}
+
+.tag {
+  position: absolute;
+  isolation: isolate;
+  padding: 12px 40px 18px;
+  font: 900 74px/1 var(--display);
+  white-space: nowrap;
+  color: #1a0638;
+}
+
+.tag::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 16px;
+  background: linear-gradient(to bottom, #fff07a, #ffd23c 50%, #ffa31c);
+  box-shadow:
+    inset 0 3px 0 #fffbe0,
+    0 9px 0 #b84a00,
+    0 24px 34px rgba(6, 0, 34, 0.5);
+  transform: skewX(var(--lean));
+}
+
+.tag.is-cool {
+  color: #fff;
+}
+
+.tag.is-cool::before {
+  background: linear-gradient(to bottom, #6a38ff, #4117d8);
+  box-shadow:
+    inset 0 3px 0 #a98cff,
+    0 9px 0 #1c0a66,
+    0 24px 34px rgba(6, 0, 34, 0.5);
+}
+
+/* ---- the eight teams ---- */
+.club {
+  position: absolute;
+  width: 392px;
+  height: 392px;
+}
+
+.club i {
+  position: absolute;
+  inset: 0;
+  border-radius: 26px;
+  transform: skewX(var(--lean));
+  box-shadow:
+    inset 0 4px 0 rgba(255, 255, 255, 0.55),
+    0 14px 0 rgba(10, 2, 40, 0.75),
+    0 34px 46px rgba(6, 0, 34, 0.45);
+}
+
+.club img {
+  position: absolute;
+  left: 50%;
+  top: -34px;
+  width: 330px;
+  height: 330px;
+  margin-left: -165px;
+}
+
+.club b {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 18px;
+  font: 900 72px/1 var(--display);
+  text-align: center;
+}
+
+/* ---- the end ---- */
+#film .wordmark {
+  --name: 1170px;
+  position: absolute;
+  left: 50%;
+  top: 94px;
+  margin: 0 0 0 calc(var(--name) * -0.5472);
+}
+
+/* The page of the game it comes from has a layout of its own, and is not wanted here. */
+#film .menu {
+  position: absolute;
+  inset: 0;
+  display: block;
+  background: none;
+}
+
+#film .menu::before {
+  display: none;
+}
+
+.play {
+  position: absolute;
+  left: 50%;
+  top: 812px;
+  width: 700px;
+  height: 150px;
+  margin-left: -350px;
+  font: 900 100px/136px var(--display);
+  color: #1a0638;
+}
+
+.play::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 24px;
+  background: linear-gradient(to bottom, #fff07a, #ffd23c 48%, #ffa31c);
+  box-shadow:
+    inset 0 5px 0 #fffbe0,
+    0 16px 0 #b84a00,
+    0 40px 50px rgba(6, 0, 34, 0.55);
+  transform: skewX(var(--lean));
+}
+
+.play {
+  isolation: isolate;
+  padding-left: 74px;
+}
+
+.play img {
+  position: absolute;
+  right: -26px;
+  top: -52px;
+  width: 226px;
+  height: 226px;
+}
